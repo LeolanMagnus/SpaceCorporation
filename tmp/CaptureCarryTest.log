@@ -1,0 +1,42 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ship#1: pilot -> 0, local pilot = False, auth = 1, frozen = False
+ship#2: pilot -> 0, local pilot = False, auth = 1, frozen = False
+WorldSpawner: мир заспавнен (корабли раньше игроков, §2.4)
+[net] spawn = offline @ peer 1
+ship#1: pilot -> 1, local pilot = True, auth = 1, frozen = False
+  PASS: NetworkManager.Instance доступен
+ship#2: pilot -> 1, local pilot = True, auth = 1, frozen = False
+[net] role: offline -> dedicated, self = 1
+NetworkManager: dedicated-сервер, self = 1, порт = 24567, макс. игроков = 8, каналов = 3
+NetworkManager: мир сервера готов (спавн объектов мира — шаг 4 плана)
+  PASS: StartServer() в headless -> Ok (получено Ok)
+  PASS: пара кораблей заспавнена
+  PASS: у наблюдателя интерполяция включена
+  PASS: без сети delay = базовый InterpDelay=0.1 (получено 0,100)
+  PASS: без фазы: картинка в позе снимка (0, 0, -20) (ожидается (0,0,-20))
+  PASS: реплика скорости родителя БЕЗ фазы захвата унос не включает
+  PASS: унос вышел на цель: X=10,000 ≈ v·delay=10,00, Z=-20,000 (поза снимка без сдвига)
+  PASS: разгон плавный: максимальный скачок картинки за кадр = 0,1333 <= порога метрики (в) 0,15
+  PASS: разгон идёт slew-лимитом 8 м/с: шагов до цели = 75 (ожидается ~75 = 10м / (8м/с · 1/60с))
+[net] capture: ship#1 ← #4 (|v_rel| = 0,0 м/с)
+[net] capture: ship#2 ← #4 (|v_rel| = 0,0 м/с)
+  PASS: в устоявшейся фазе картинка стоит: |Δ| = 0,000004
+  PASS: far-гейт: уже начатый сдвиг НЕ обнуляется мгновенно (X=10,00)
+  PASS: far-тир: унос погашен к нулю, картинка в позе снимка (X=0,0000, Z=-20,000)
+  PASS: гашение в far плавное: скачок за кадр = 0,1333 <= 0,15
+  PASS: после far сдвиг уже погашен (X=0,0000) — старт гашения с нуля ок
+  PASS: разгон за 0.5 с = 4,00 м (slew 8·0.5=4)
+  PASS: сброс фазы: сдвиг погас к нулю (X=0,0000)
+  PASS: гашение при выходе плавное: скачок = 0,1333 <= 0,15
+=== CaptureCarryTest: 18/18 проверок, 0 провалов ===
+ERROR: 8 RID allocations of type 'P11GodotBody3D' were leaked at exit.
+ERROR: 5 RID allocations of type 'P12GodotShape3D' were leaked at exit.
+WARNING: 23 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+EXIT=0
+PASS_COUNT=0
+FAIL_COUNT=0
+FAIL_COUNT=0

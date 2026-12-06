@@ -507,10 +507,18 @@ public partial class Stage1Test : Node
                           Mathf.IsEqualApprox(shipType.Flight.LinearThrust, 90000f),
                           $"спавн по умолчанию = курьер: mass = {_ship.Mass:F0}, " +
                           $"thrust = {shipType.Flight.LinearThrust:F0}");
+                    // Коллайдер курьера = HullSize каталога = габарит модели
+                    // courier.glb (C3/E6: модель - эталон; B4: коллизия - ровно
+                    // один бокс HullSize). Проверка не «магическая цифра»:
+                    // сравниваем с самим каталогом, а равенство бокса модели
+                    // каталогу проверяет tools/glb_dump.py + build-скрипт.
                     Check(_ship.GetNode<CollisionShape3D>("CollisionShape3D").Shape
                               is BoxShape3D courierBox &&
-                          courierBox.Size == new Vector3(2f, 1f, 4f),
-                          "коллайдер курьера — 2×1×4 (каталог)");
+                          courierBox.Size ==
+                              ShipStatCatalog.Find(ShipType.Courier).HullSize &&
+                          courierBox.Size == new Vector3(2.2f, 2.3f, 4.6f),
+                          $"коллайдер курьера = HullSize каталога " +
+                          $"{ShipStatCatalog.Find(ShipType.Courier).HullSize}");
                     FindButton(typeButtons, "ShipType: Hauler (грузовик)")?
                         .EmitSignal(BaseButton.SignalName.Pressed);
                 }
@@ -601,8 +609,10 @@ public partial class Stage1Test : Node
                           $"обратная смена вернула курьера: mass = {_ship.Mass:F0}, " +
                           $"thrust = {s33.Flight.LinearThrust:F0}, ωmax = {s33.Flight.MaxAngularSpeed:F1} (каталог)");
                     Check(_ship.GetNode<CollisionShape3D>("CollisionShape3D").Shape
-                              is BoxShape3D backBox && backBox.Size == new Vector3(2f, 1f, 4f),
-                          "обратная смена: коллайдер снова 2×1×4");
+                              is BoxShape3D backBox &&
+                          backBox.Size ==
+                              ShipStatCatalog.Find(ShipType.Courier).HullSize,
+                          "обратная смена: коллайдер снова = HullSize курьера");
                 }
                 break;
 

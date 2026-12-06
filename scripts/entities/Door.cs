@@ -5,7 +5,9 @@ namespace SpaceCorporation;
 /// <summary>Полотно двери шлюза: `StaticBody3D` на слое `Deck` (256) — закрытая
 /// дверь перекрывает проём коллизией, открытая коллизию теряет. Сдвиг дочернего
 /// Mesh «Mesh» вбок при открытии — визуальный намёк, что проём свободен (в живом
-/// коде — анимация).</summary>
+/// коде — анимация). Коллизия гасится вместе с открытием: иначе «открытая» дверь
+/// остаётся невидимой стеной (стенд AirlockTest: капсула упиралась в створ
+/// открытой наружной двери ровно на границе slab 2.65).</summary>
 public partial class Door : StaticBody3D
 {
     [Export] public Vector3 SlideDir { get; set; } = Vector3.Right;
@@ -15,7 +17,9 @@ public partial class Door : StaticBody3D
     public void SetSlideOpen(bool open)
     {
         var mesh = GetNodeOrNull<MeshInstance3D>("Mesh");
-        if (mesh == null) return;
-        mesh.Position = open ? SlideDir.Normalized() * SlideDistance : Vector3.Zero;
+        if (mesh != null)
+            mesh.Position = open ? SlideDir.Normalized() * SlideDistance : Vector3.Zero;
+        var shape = GetNodeOrNull<CollisionShape3D>("Shape");
+        if (shape != null) shape.Disabled = open;
     }
 }

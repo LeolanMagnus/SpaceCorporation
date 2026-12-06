@@ -1,0 +1,159 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ship#1: pilot -> 0, local pilot = False, auth = 1, frozen = False
+ship#2: pilot -> 0, local pilot = False, auth = 1, frozen = False
+WorldSpawner: мир заспавнен (корабли раньше игроков, §2.4)
+[net] spawn = offline @ peer 1
+ship#1: pilot -> 1, local pilot = True, auth = 1, frozen = False
+PASS: NetworkManager.Instance доступен
+ship#2: pilot -> 1, local pilot = True, auth = 1, frozen = False
+[net] role: offline -> dedicated, self = 1
+NetworkManager: dedicated-сервер, self = 1, порт = 24567, макс. игроков = 8, каналов = 3
+NetworkManager: мир сервера готов (спавн объектов мира — шаг 4 плана)
+PASS: StartServer() в headless -> Ok (получено Ok)
+PASS: после StartServer роль = Dedicated (IsServer)
+PASS: п.14: NetworkManager.Instance доступен
+PASS: п.14: SpawnTarget вернул узел (сервер может спавнить)
+PASS: п.14: TargetNetId != 0 сразу после спавна (получено 4)
+PASS: п.14: FindTarget(4) возвращает спавнящийся узел
+PASS: п.14: Hp == MaxHp при спавне (Hp=100, MaxHp=100)
+PASS: п.14: TargetNetId 4 не столкнулся с ShipNetId 1
+PASS: п.14: TargetNetId 4 не столкнулся с ShipNetId 2
+PASS: п.14: корень мишени (RigidBody3D) добавлен в контейнер спавнера (GameRoot)
+PASS: п.14: у Synchronizer мишени задан ReplicationConfig
+PASS: п.14: конфиг содержит TargetState:Hp (получено TargetState:TargetNetId, TargetState:Hp, TargetState:MaxHp, TargetState:NetPosition, TargetState:NetRotation, TargetState:NetAngularVelocity, TargetState:FactionValue)
+PASS: п.14: в конфиге НЕТ голого Hp (путь без subname отбрасывается, §3.11 п.2)
+PASS: п.14: spawn == true для TargetState:Hp (первое HP в снимке спавна)
+PASS: п.14: spawn == true для TargetState:TargetNetId (адрес в снимке спавна)
+PASS: п.14: spawn == true для TargetState:MaxHp
+PASS: п.15: мишень из п.14 жива
+PASS: п.15: HP до изменения > 0 (Hp=100)
+PASS: п.15: сервер изменил HP (ожидалось 63, получено 63)
+PASS: п.15: после смены HP FindTarget(4) всё ещё живой узел (реестр не роняется)
+PASS: п.15: конфиг доступен для проверки режима HP
+PASS: п.15: режим репликации TargetState:Hp == OnChange (иначе урон HP не долетит до пира)
+INFO  п.15: живая кросс-процессная доставка HP проверяется стендом §3.10 (HOWTO-two-players); здесь — шов конфига (OnChange + spawn) и стойкость реестра.
+PASS: п.15: в реестре не меньше одной мишени
+PASS: п.17: не загрузился scenes/Ship.tscn
+PASS: п.17: стендовый корабль признан локальным пилотом
+PASS: п.17: после TestFireRequest() в дереве корабля живой узел луча (BeamVisual)
+PASS: п.17: через 0.15 с (> AimingBeamLifetime*0.5=0.1, < 0.2) узел луча удалён сам — линия вдвое короче базовой
+ship#5: режим взаимодействия (прицел-курсор свободен)
+PASS: п.17: в Interaction-режиме TestFireRequest() НЕ рисует луч
+ship#5: режим пилотирования (доворот на курсор)
+net: role = dedicated, self = 1, key = a46ad931, peers = [], players = 0, repl/player/s = 0 (всего снимков 0 по 0 кораблям), batch/s = 0, rec/s = 0, input/s = 0/0, wire pkts/s = 0 (tx 0/rx 0), KB/s = 0,0, eva/s = 0,00 KB, rtt = -, err = Ok
+PASS: п.18: выстрел от PilotPeerId вдоль носа принят (TestFire==true)
+PASS: п.18: AcceptedFireCount == 1 (получено 1)
+PASS: п.18: RejectedFireCount == 0 (получено 0)
+[srv-metrics ship#1] dequeue=0 sticky=0 q=0 accepted=0 appliedTick=0
+[srv-metrics ship#2] dequeue=0 sticky=15 q=0 accepted=0 appliedTick=0
+ship#5: запрос выстрела от пира 2, а пилот = 1 — отказ (В17 п.1)
+PASS: п.19: выстрел от чужого пира отклонён (TestFire==false)
+PASS: п.19: AcceptedFireCount не вырос (получено 1)
+PASS: п.19: RejectedFireCount == 1 (получено 1)
+PASS: п.20: aimPoint вдоль серверного носа принят
+PASS: п.20: AcceptedFireCount == 2 (получено 2)
+ship#5: aimPoint вне допуска 0,150 рад от серверного носа — отказ (В17 п.3)
+PASS: п.20: aimPoint с отклонением 1 рад отклонён
+PASS: п.20: RejectedFireCount == 2 (получено 2)
+PASS: п.21: мишень заспавнена на трассе луча
+PASS: п.21: выстрел в мишень принят
+ship#5: попадание в мишень #6 (tick=20, HP 80/100)
+PASS: п.21: ровно одно подтверждение попадания (получено 1)
+PASS: п.21: подтверждение указало на TargetNetId спавненной мишени
+PASS: п.21: hitPoint на поверхности мишени (расст. от центра 2,00∈(0.5;4.0))
+PASS: п.22: мировой TestStand найден (сцена Main)
+[srv-metrics ship#5] dequeue=0 sticky=0 q=0 accepted=0 appliedTick=0
+PASS: п.22: выстрел в станцию принят гейтами
+PASS: п.22: попадание в TestStand НЕ подтверждается (было 1, стало 1)
+PASS: п.22: HitsRegistered не вырос от станции (было 1, стало 1)
+PASS: п.23: выстрел в пустоту принят (гейты не при чём)
+PASS: п.23: в пустоту — подтверждений не добавилось (было 1, стало 1)
+PASS: п.23: HitsRegistered не вырос (было 1, стало 1)
+PASS: п.24: мишень заспавнена на трассе
+net: role = dedicated, self = 1, key = a46ad931, peers = [], players = 0, repl/player/s = 0 (всего снимков 0 по 0 кораблям), batch/s = 0, rec/s = 0, input/s = 0/0, wire pkts/s = 0 (tx 0/rx 0), KB/s = 0,0, eva/s = 0,00 KB, rtt = -, err = Ok
+[srv-metrics ship#1] dequeue=0 sticky=0 q=0 accepted=0 appliedTick=0
+[srv-metrics ship#2] dequeue=0 sticky=15 q=0 accepted=0 appliedTick=0
+PASS: п.24: мишень жива до обстрела (Hp == MaxHp)
+PASS: п.24: все 5 выстрелов приняты гейтами (принято 5)
+ship#5: попадание в мишень #7 (tick=24, HP 80/100)
+ship#5: попадание в мишень #7 (tick=25, HP 60/100)
+ship#5: попадание в мишень #7 (tick=26, HP 40/100)
+ship#5: попадание в мишень #7 (tick=27, HP 20/100)
+ship#5: попадание в мишень #7 (tick=28, HP 0/100)
+мишень #7 уничтожена (стрелок ship#5)
+PASS: п.24: 5 подтверждений попадания (было 1, стало 6)
+PASS: п.24: HitsRegistered вырос на 5 (было 1, стало 6)
+PASS: п.24: HP после каждого урона 80/60/40/20/0 (получено 80/60/40/20/0)
+PASS: п.24: узел мишени удалён сервером (QueueFree отработал)
+PASS: п.24: FindTarget(7) == null после уничтожения (_ExitTree)
+PASS: п.24: Hp реплицируется OnChange — у не-авторитета Hp станет 0 после реплики (кросс-процесс — стенд §3.10)
+INFO  п.24: Hp==0 у сервера, узел удалён, реестр пуст; не-авторитет получает Hp=0 репликой Hp (не damage из RPC)
+PASS: п.25: спавнер доступен
+PASS: п.25: призрак заспавнен и зарегистрирован (шов до выписки)
+PASS: п.25: призрак НЕ в реестре (шов перед выстрелом)
+PASS: п.25: выстрел в призрак принят гейтами
+WARNING: ship#5: хитскан в мишень #8, её НЕТ в реестре — попадание игнорируется (риск №7: удаление во время полёта)
+   at: void SpaceCorporation.Ship.ApplyLaserToTarget(SpaceCorporation.TargetState, Godot.Vector3, uint) (res://scripts/entities/Ship.Combat.cs:803)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushWarning(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:396)
+       [1] void SpaceCorporation.Ship.ApplyLaserToTarget(SpaceCorporation.TargetState, Godot.Vector3, uint) (F:\petprojects\SpaceCorporation\scripts\entities\Ship.Combat.cs:803)
+       [2] void SpaceCorporation.Ship.ProcessPendingFires() (F:\petprojects\SpaceCorporation\scripts\entities\Ship.Combat.cs:768)
+       [3] void SpaceCorporation.Ship._PhysicsProcess(double) (F:\petprojects\SpaceCorporation\scripts\entities\Ship.Sync.cs:43)
+       [4] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2648)
+       [5] bool Godot.Node3D.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node3D.cs:1127)
+       [6] bool Godot.CollisionObject3D.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/CollisionObject3D.cs:607)
+       [7] bool Godot.PhysicsBody3D.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/PhysicsBody3D.cs:239)
+       [8] bool Godot.RigidBody3D.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/RigidBody3D.cs:1207)
+       [9] bool SpaceCorporation.Ship.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.Ship_ScriptMethods.generated.cs:1526)
+       [10] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+[srv-metrics ship#5] dequeue=0 sticky=0 q=0 accepted=0 appliedTick=0
+PASS: п.25: призрак НЕ дал подтверждений (было 6, стало 6)
+PASS: п.25: HitsRegistered не вырос от призрака (было 6, стало 6)
+PASS: п.25: GhostHitsIgnored вырос на 1 (было 0, стало 1) — хитскан в тело вне реестра проигнорирован без исключения (в консоль при этом уходит GD.PushWarning, но процесс жив)
+PASS: п.26: источник «fire» зарегистрирован в DebugInfoBus
+PASS: п.26: BuildInfoText() содержит строку «Fire:»
+INFO  п.26: строка панели — «Fire: shots=11 hits=6 rejected=2 targets=0»
+PASS: п.26: в строке Fire: shots > 0 (получено «Fire: shots=11 hits=6 rejected=2 targets=0»)
+net: role = dedicated, self = 1, key = a46ad931, peers = [], players = 0, repl/player/s = 0 (всего снимков 0 по 0 кораблям), batch/s = 0, rec/s = 0, input/s = 0/0, wire pkts/s = 0 (tx 0/rx 0), KB/s = 0,0, eva/s = 0,00 KB, rtt = -, err = Ok
+[srv-metrics ship#1] dequeue=0 sticky=0 q=0 accepted=0 appliedTick=0
+[srv-metrics ship#2] dequeue=0 sticky=15 q=0 accepted=0 appliedTick=0
+PASS: п.16: кнопка «Spawn Target» зарегистрирована
+PASS: п.16: серверная кнопка добавила мишень: 0 -> 1
+PASS: п.16: кнопка «Clear Targets» зарегистрирована
+PASS: п.16: Clear Targets снял все мишени, осталось 0
+ship#1: pilot -> 0, local pilot = False, auth = 1, frozen = False
+ship#2: pilot -> 0, local pilot = False, auth = 1, frozen = False
+[net] role: dedicated -> offline, self = 1
+[net] spawn = offline @ peer 1
+NetworkManager: соединение закрыто, роль = Offline
+NetworkManager.SetPilot(1, 1): пилота назначает только сервер
+NetworkManager.SetPilot(2, 1): пилота назначает только сервер
+[net] role: offline -> client, self = 1523515593
+NetworkManager: подключаюсь к 127.0.0.1:43211, self = 1523515593
+PASS: п.16: Join на мёртвый порт -> Ok (получено Ok)
+PASS: п.16: роль перешла в Client (не-сервер)
+PASS: п.16: у клиента кнопка «Spawn Target» всё ещё есть
+WARNING: WorldSpawner: SpawnTarget вызван на клиенте (или без NetworkManager) — спавн мишеней разрешён только авторитету (§3.2, В17).
+   at: SpaceCorporation.TargetState SpaceCorporation.WorldSpawner.SpawnTarget(Godot.Vector3) (res://scripts/entities/WorldSpawner.Spawn.cs:196)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushWarning(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:396)
+       [1] SpaceCorporation.TargetState SpaceCorporation.WorldSpawner.SpawnTarget(Godot.Vector3) (F:\petprojects\SpaceCorporation\scripts\entities\WorldSpawner.Spawn.cs:196)
+       [2] void SpaceCorporation.WorldSpawner.OnSpawnTargetButton() (F:\petprojects\SpaceCorporation\scripts\entities\WorldSpawner.cs:243)
+       [3] void SpaceCorporation.DebugLayer+<>c__DisplayClass29_0.<RegisterDebugButton>b__0() (F:\petprojects\SpaceCorporation\scripts\debug\DebugLayer.cs:194)
+       [4] void Godot.Callable.<From>g__Trampoline|1_0(object, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Callable.generics.cs:39)
+       [5] void Godot.DelegateUtils.InvokeWithVariantArgs(nint, System.Void*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DelegateUtils.cs:86)
+       [6] Godot.NativeInterop.godot_variant Godot.NativeInterop.NativeFuncs.godotsharp_method_bind_call(nint, nint, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:388)
+       [7] int Godot.NativeCalls.godot_icall_2_921(nint, nint, Godot.NativeInterop.godot_string_name, System.ReadOnlySpan`1[Godot.Variant], Godot.NativeInterop.godot_string_name) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:8163)
+       [8] Godot.Error Godot.GodotObject.EmitSignal(Godot.StringName, Godot.Variant[]) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/GodotObject.cs:719)
+       [9] void SpaceCorporation.Tests.Stage3Test._Process(double) (F:\petprojects\SpaceCorporation\tests\Stage3Test.cs:713)
+       [10] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2654)
+       [11] bool SpaceCorporation.Tests.Stage3Test.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.Tests.Stage3Test_ScriptMethods.generated.cs:140)
+       [12] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+PASS: п.16: клиентская кнопка НЕ создаёт мишень (до 0, после 0) — гейт IsServer
+==== Stage3Test: проверок=78, провалов=0 ====
+==== STAGE3TEST OK ====
+EXIT=0
+PASS_COUNT=78
+FAIL_COUNT=0
+FAIL_COUNT=0

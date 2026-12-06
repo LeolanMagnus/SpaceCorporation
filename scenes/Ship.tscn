@@ -7,27 +7,30 @@
 [ext_resource type="SceneReplicationConfig" path="res://scenes/ShipHealthReplication.tres" id="6_healthcfg"]
 [ext_resource type="PackedScene" uid="uid://cwpturret0aim" path="res://scenes/WeaponTurret.tscn" id="8_weapon"]
 [ext_resource type="PackedScene" path="res://scenes/Airlock.tscn" id="9_airlock"]
+[ext_resource type="PackedScene" uid="uid://b5llvcfcwn4ho" path="res://assets/models/courier.glb" id="10_model"]
 [ext_resource type="PackedScene" path="res://scenes/Seat.tscn" id="11_seat"]
 [ext_resource type="PackedScene" path="res://scenes/ControlPanel.tscn" id="12_panelscene"]
-[ext_resource type="PackedScene" uid="uid://b5llvcfcwn4ho" path="res://assets/models/courier.glb" id="10_model"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
-size = Vector3(2, 1, 4)
+size = Vector3(2.2, 2.3, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hullport"]
+size = Vector3(0.1, 2.3, 4.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_deckhull"]
-size = Vector3(2, 1, 4)
+size = Vector3(2.2, 0.1, 4.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_deckint"]
-size = Vector3(1.8, 0.1, 4.7)
+size = Vector3(1.9, 0.1, 1.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallfa"]
-size = Vector3(2, 1.2, 0.1)
+size = Vector3(1.9, 1.95, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallfa_port"]
-size = Vector3(0.4, 1.2, 0.1)
+size = Vector3(1.9, 0.1, 1.45)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallside"]
-size = Vector3(0.1, 1.2, 2.05)
+size = Vector3(0.1, 1.95, 0.725)
 
 [node name="Ship" type="RigidBody3D" unique_id=1554278977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.2510562)
@@ -36,22 +39,37 @@ script = ExtResource("1_ship")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=166731488]
 shape = SubResource("BoxShape3D_hull")
+disabled = true
 
 [node name="ShipHull" type="Node3D" parent="." unique_id=1044272345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.39545107)
 
 [node name="CourierModel" parent="ShipHull" unique_id=811544146 instance=ExtResource("10_model")]
-visible = false
 
 [node name="AttachPoints" type="Node3D" parent="ShipHull" unique_id=1559101784]
 
 [node name="Seat" parent="ShipHull/AttachPoints" unique_id=1342600605 instance=ExtResource("11_seat")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.55)
+
+[node name="HullPortPlate" type="StaticBody3D" parent="ShipHull" unique_id=1901661302]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ShipHull/HullPortPlate" unique_id=1210221900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0, 0)
+shape = SubResource("BoxShape3D_hullport")
+
+[node name="HullStbdPlate" type="StaticBody3D" parent="ShipHull" unique_id=1605669897]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="ShipHull/HullStbdPlate" unique_id=1847617716]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, 0)
+shape = SubResource("BoxShape3D_hullport")
 
 [node name="Weapon" parent="." unique_id=1098832947 instance=ExtResource("8_weapon")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.6)
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.8467411, 0, 0, -2.9816265)
 
 [node name="ControlPanel" parent="." unique_id=147663745 instance=ExtResource("12_panelscene")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.90412223, -1.2112186)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.95)
 SeatPath = NodePath("../ShipHull/AttachPoints/Seat")
 
 [node name="NetState" type="Node" parent="." unique_id=2131245462]
@@ -74,6 +92,7 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/DeckHull" unique_id=480775160]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
 shape = SubResource("BoxShape3D_deckhull")
 
 [node name="DeckInterior" type="StaticBody3D" parent="Decks" unique_id=1546988731]
@@ -81,33 +100,25 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/DeckInterior" unique_id=532775660]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 1.425)
 shape = SubResource("BoxShape3D_deckint")
 
 [node name="CabinWalls" type="Node3D" parent="Decks" unique_id=1574296157]
 
-[node name="WallFore" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=1047366313]
+[node name="WallFore" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=1816623106]
 collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallFore" unique_id=693071719]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -1.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, 0.7)
 shape = SubResource("BoxShape3D_wallfa")
 
-[node name="WallAftPort" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=1174546098]
+[node name="Ceiling" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=1065572043]
 collision_layer = 256
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallAftPort" unique_id=1318849505]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.1, 1.55)
-shape = SubResource("BoxShape3D_wallfa_port")
-
-[node name="WallAftStbd" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=150988742]
-collision_layer = 256
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallAftStbd" unique_id=259375099]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.1, 1.55)
+[node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/Ceiling" unique_id=1318849505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 1.425)
 shape = SubResource("BoxShape3D_wallfa_port")
 
 [node name="WallPortAft" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=181997798]
@@ -115,7 +126,7 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallPortAft" unique_id=2102219006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.97, 1.1, 0.975)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.075, 1.7875)
 shape = SubResource("BoxShape3D_wallside")
 
 [node name="WallPortFore" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=901661302]
@@ -123,15 +134,15 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallPortFore" unique_id=1723879801]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.97, 1.1, -0.975)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0.075, 1.0625)
 shape = SubResource("BoxShape3D_wallside")
 
-[node name="WallStbdAft" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=1605669897]
+[node name="WallStbdAft" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=123846337]
 collision_layer = 256
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallStbdAft" unique_id=1847617716]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 1.1, 0.975)
+[node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallStbdAft" unique_id=2130177155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.075, 1.0625)
 shape = SubResource("BoxShape3D_wallside")
 
 [node name="WallStbdFore" type="StaticBody3D" parent="Decks/CabinWalls" unique_id=2137157809]
@@ -139,20 +150,8 @@ collision_layer = 256
 collision_mask = 0
 
 [node name="Shape" type="CollisionShape3D" parent="Decks/CabinWalls/WallStbdFore" unique_id=637157309]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.97, 1.1, -0.975)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.075, 1.7875)
 shape = SubResource("BoxShape3D_wallside")
 
 [node name="Airlock" parent="Decks" unique_id=219975767 instance=ExtResource("9_airlock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 2.15)
-
-# F2.5 (фаза 2): правый боковой шлюз — зеркальный инстанс Airlock.tscn
-# (поворот 180° вокруг Y: внутренние/наружные двери и SlideDir зеркалятся).
-# NetId точки крепления переопределён на 2: реестр AttachPoint адресует точки
-# парой (OwnerNetId, NetId), дублировать NetId=1 нельзя. Сетевой вход в этот
-# шлюз — пока только через его HatchPoint (F у левого, `HatchL`; путь RPC
-# `HatchR` добавляется вместе с выбором шлюза — фаза 2, вне объёма F2.5).
-[node name="AirlockR" parent="Decks" unique_id=1198437035 instance=ExtResource("9_airlock")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.4, -2.15)
-
-[node name="HatchPoint" parent="Decks/AirlockR" index="6"]
-NetId = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 2.15)

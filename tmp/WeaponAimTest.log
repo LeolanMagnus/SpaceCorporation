@@ -1,0 +1,77 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+PASS: clamp: направление внутри конуса не меняется
+PASS: clamp: снаружи → угол к оси = лимиту (0,2 рад), получено 0,20000003
+PASS: clamp: схлопывание в плоскости (ось, dir) — линия «центр → курсор» не смещается
+PASS: clamp: произвольное направление снаружи → граница в своей плоскости
+PASS: clamp: dir по оси → без изменений
+PASS: clamp: dir против оси (цель за спиной) → ось, без NaN
+PASS: clamp: лимит 0 → ствол вдоль оси
+PASS: clamp: нулевой dir возвращается как есть
+PASS: clamp: не-единичные axis/dir — результат единичный на границе
+PASS: clamp: произвольная ось конуса работает
+PASS: новые орудия RedFiveDeg/GreenFifteenDeg в каталоге
+PASS: углы наводки: красный 5°, зелёный 15°
+PASS: красное орудие: красный меш И красный луч
+PASS: зелёное орудие: зелёный меш И зелёный луч
+PASS: Red5 (наименьший угол наводки): дальность +200 м к лазеру (600 м, тест марки вне зоны)
+PASS: тестовые орудия: остальные параметры — копия лазера
+PASS: Green15: дальность как у лазера (+200 м только у наименьшего угла наводки)
+PASS: меш орудия по умолчанию — синий (ТЗ)
+PASS: лазер: дефолт углов наводки = исторический допуск 0.15 рад (тесты Этапа 6 не плывут)
+WARNING: WeaponCatalog: тип 99 не найден — применяется дефолт LaserTurret (версии каталога разошлись?)
+   at: SpaceCorporation.WeaponSpec SpaceCorporation.WeaponCatalog.Find(SpaceCorporation.WeaponType) (res://scripts/entities/WeaponTypes.cs:179)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushWarning(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:396)
+       [1] SpaceCorporation.WeaponSpec SpaceCorporation.WeaponCatalog.Find(SpaceCorporation.WeaponType) (F:\petprojects\SpaceCorporation\scripts\entities\WeaponTypes.cs:179)
+       [2] SpaceCorporation.WeaponSpec SpaceCorporation.WeaponCatalog.FindByByte(byte) (F:\petprojects\SpaceCorporation\scripts\entities\WeaponTypes.cs:186)
+       [3] void SpaceCorporation.Tests.WeaponAimTest.CheckCatalog() (F:\petprojects\SpaceCorporation\tests\WeaponAimTest.cs:142)
+       [4] void SpaceCorporation.Tests.WeaponAimTest._Ready() (F:\petprojects\SpaceCorporation\tests\WeaponAimTest.cs:31)
+       [5] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2660)
+       [6] bool SpaceCorporation.Tests.WeaponAimTest.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.Tests.WeaponAimTest_ScriptMethods.generated.cs:100)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+PASS: FindByByte: 2 → зелёное, неизвестный байт → лазер (дефолт каталога)
+PASS: дефолтное орудие — лазер; каталог из 3 записей
+PASS: сцена scenes/WeaponTurret.tscn грузится
+PASS: структура турели: Body + Pivot/Barrel + Pivot/Muzzle
+PASS: свежая турель: орудие ещё не назначено
+PASS: ApplyWeapon: спецификация и лимит наводки запомнены
+PASS: ApplyWeapon: меш перекрашен в цвет орудия (красный)
+PASS: ApplyWeapon: раздельные материалы башни и ствола (одинаковый цвет, независимые ресурсы)
+PASS: AimBarrel: цель по носу — ствол вдоль оси
+PASS: AimBarrel: цель в 40° — ствол на границе 5° (получено 5,00°)
+PASS: AimBarrel: доворот в плоскости прицела (горизонтально), без крена
+PASS: AimBarrel: цель в секторе (3°) — ствол точно на цели
+PASS: AimBarrel: поворот турели в мире — доворот в локальной системе
+PASS: Ship.tscn: орудие — инстанс отдельной сцены WeaponTurret (узел Weapon)
+PASS: Ship: начало луча — срез ствола турели (не центр корпуса)
+PASS: стартовое орудие корабля — лазер (конус В17 = 0.15 рад, гейты Этапа 6 целы)
+PASS: EquipWeapon(Red): тип орудия сменился
+PASS: EquipWeapon(Red): серверный угловой допуск = угол наводки 5° (единый конус)
+PASS: EquipWeapon(Red): меш турели перекрашен в красный
+PASS: EquipWeapon(Red): трассер — красный
+PASS: NextWeaponType: после красного — зелёное
+PASS: EquipWeapon(Green): 15° и зелёный трассер
+PASS: NextWeaponType: цикл каталога замыкается на лазере
+PASS: захват внутри сектора: точка прицела = цель без изменений
+PASS: захват внутри сектора: марка HUD сидит НА цели (совпадает с точкой прицела, фикс. дистанции нет)
+PASS: захват внутри сектора на 100 м (< дальность 600 м): марка В зоне поражения (HUD: круг)
+PASS: захват вне сектора: марка ВНЕ зоны поражения (HUD: круг с косым крестом)
+PASS: захват вне сектора: марка на глубине цели (та же линия, граница конуса)
+PASS: захват вне сектора: направление марки ровно на границе конуса 5°
+PASS: захват вне сектора: марка не на самой цели (сектор только 5°)
+PASS: захват вне сектора: марка в плоскости «нос → цель» (не сходит с линии)
+PASS: захват в секторе, но за дальностью 600 м: марка вне зоны поражения
+PASS: захват в секторе и внутри дальности 600 м: марка в зоне поражения
+ship#1: режим взаимодействия (прицел-курсор свободен)
+PASS: INTERACT: марка следует за захваченной целью (не за курсором)
+PASS: INTERACT: цель вне сектора — марка вне зоны поражения (крест)
+PASS: INTERACT без цели: марка на носу (ствол по умолчанию) на дальности 600 м, в зоне
+ship#1: режим пилотирования (доворот на курсор)
+PASS: свежий корабль: меш орудия — синий (дефолт WeaponSpec.DefaultMeshColor)
+==== WeaponAimTest: проверок=56, провалов=0 ====
+==== WEAPONAIMTEST OK ====
+EXIT=0
+PASS_COUNT=56
+FAIL_COUNT=0
+FAIL_COUNT=0

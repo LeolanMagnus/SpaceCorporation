@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/Airlock.tscn" id="1_air"]
+
+[node name="Decks" type="Node3D"]
+
+[node name="Airlock" parent="." unique_id=200 instance=ExtResource("1_air")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 2.15)
+
+[node name="AirlockR" parent="." unique_id=201 instance=ExtResource("1_air")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, -0.95, -2.15)

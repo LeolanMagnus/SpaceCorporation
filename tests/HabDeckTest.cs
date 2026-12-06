@@ -114,6 +114,20 @@ public partial class HabDeckTest : Node
     // ─────────────────────────────────────────────────────────────────────
     private void Clip1_MaskAndFree()
     {
+        // ПРОВЕРКА СЕМАНТИКИ ДВИЖКА: регистрирует ли Godot 4.7 вложенные
+        // CollisionShape3D (форма-родитель без своей формы + дети-плиты)?
+        {
+            var probe = new RigidBody3D { Name = "NestProbe" };
+            _world.AddChild(probe);
+            var outer = new CollisionShape3D { Name = "Outer" };
+            probe.AddChild(outer);
+            var inner = new CollisionShape3D { Name = "Inner", Shape = new BoxShape3D { Size = new Vector3(1, 1, 1) } };
+            outer.AddChild(inner);
+            var direct = new CollisionShape3D { Name = "Direct", Shape = new BoxShape3D { Size = new Vector3(1, 1, 1) } };
+            probe.AddChild(direct);
+            GD.Print($"[NESTPROBE] shapes={PhysicsServer3D.BodyGetShapeCount(probe.GetRid())} (2 = вложенные НЕ работают, 3 = работают)");
+            probe.QueueFree();
+        }
         uint mask = _player.ClipTestMask();
         Check("п.0.1: маска капсулы включает Ship",
               (mask & CollisionLayers.Ship) != 0);
@@ -198,11 +212,29 @@ public partial class HabDeckTest : Node
         _player.GlobalTransform = new Transform3D(
             new Basis(Vector3.Up, -Mathf.Pi / 2f), _player.GlobalPosition);
         _player.EvaTestSyncFlightFromBody();
+        // Зонд физики: сколько форм реально зарегистрировано на теле корабля
+        // (вложенные под CollisionShape3D дети в Godot 4 NOT физическими
+        // формами не становятся — проверка через PhysicsServer3D).
+        GD.Print($"[DBGHULL] bodyShapeCount={PhysicsServer3D.BodyGetShapeCount(_ship.GetRid())} "
+                 + $"layer={_ship.CollisionLayer:x} mask={_ship.CollisionMask:x} "
+                 + $"pos={_ship.GlobalPosition}");
         for (int i = 0; i < 90; i++)
         {
             // Кормим кадром ПЕРЕД каждым шагом (EvaTestSetInput сгорает за шаг).
             _player.EvaTestSetInput(InputFrame.FromMask((uint)i, InputMask.ThrustF));
             _player.EvaTestStep(1f / 60f);
+            if (i % 15 == 14)
+            {
+                string norms = "";
+                for (int k = 0; k < _player.GetSlideCollisionCount(); k++)
+                {
+                    var c = _player.GetSlideCollision(k);
+                    norms += $" {(c.GetCollider() as Node)?.Name}";
+                }
+                GD.Print($"[DBGCLIP4] i={i} x={BodyPos.X} n={_player.GetSlideCollisionCount()}{norms} "
+                         + $"mask={_player.ClipTestMask():x} excl={_player.ClipTestCount()} "
+                         + $"v={_player.Velocity} mode={_player.Mode}");
+            }
         }
         _player.EvaTestSetInput(null);
         // Левая грань hull x=-1, радиус капсулы 0.3 ⇒ упор ~-1.3.
@@ -299,7 +331,10 @@ public partial class HabDeckTest : Node
                     _player.EvaTestSetMode(EvaMode.Jetpack);
                     _player.Velocity = Vector3.Zero;
                     _player.Rotation = Vector3.Zero;
-                    _player.GlobalPosition = _ship.ToGlobal(new Vector3(0f, 1.4f, 2.15f));
+                    // Метрика B4: пол шлюза y=-0.95, inside-бокс Airlock —
+                    // local y 0..2.2 (Player.Hatch.cs): центр капсулы в
+                    // ship-local y=0.6 → airlock-local 1.55 ∈ боксу.
+                    _player.GlobalPosition = _ship.ToGlobal(new Vector3(0f, 0.6f, 2.15f));
                     _c6Frames++;
                     return false;
                 }

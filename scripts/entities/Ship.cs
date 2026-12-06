@@ -151,24 +151,52 @@ public partial class Ship : RigidBody3D
         var collision = GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
         if (collision?.Shape is BoxShape3D box)
             box.Size = spec.HullSize;
+        // [fix-shapes] коллизия корпуса: один query-бокс HullSize (сцена,
+        // disabled) — по нему стыковка (IntersectShape в Ship.Docking.cs берёт
+        // Shape узла) и Stage1Test сверяют габарит. Физических плит оболочки
+        // в сцене больше нет: вложенные CollisionShape3D под CollisionShape3D
+        // Godot 4 физическими формами не делает (NESTPROBE в HabDeckTest —
+        // «оболочка» в сцене была мертва и только мешала загрузке). Живые
+        // плиты слоя Ship сломали бы захват швартовки (CapRideTest: корпус
+        // физически проходим для захвата рычагами), поэтому их метрика —
+        // открытый пункт отчёта; герметичность каюты держит палуба слоя Deck
+        // (Decks/*) + шлюз.
+
         // HABDECK шаг 10 (план «обитаемые каюты и палубы»): для Courier —
         // готовая Blender-модель assets/models/courier.glb (габариты 1:1 с
         // коллизией, нос −Z). Коллизия/физика — по-прежнему бокс.
         var courier = GetNodeOrNull<Node3D>("ShipHull/CourierModel");
         if (courier != null)
             courier.Visible = spec.Type == ShipType.Courier;
+        // D1 (оболочка корпуса, HabDeckTest Clip4 п.0.4): бортовые плиты слоя
+        // Ship (ShipHull/Hull*Plate) включаем только курьеру — их метрика
+        // курьерская (x=±1.05). Для генерируемых кают (Hauler/Freighter) лишняя
+        // физика слоя Ship в трюме мешает и лучам стендов, и захвату швартовки
+        // (их борт держит код-стенка слоя Deck). Выключаем узел (не Free):
+        // сцена-палуба курьера при переключении тоже вырезается, а плиты —
+        // её часть габарита и возвращаются вместе с курьером.
+        bool courierDeck = spec.HabitableVolume == Vector3.Zero;
+        foreach (var plateName in new[] { "HullPortPlate", "HullStbdPlate" })
+            if (GetNodeOrNull<Node3D>("ShipHull/" + plateName) is { } plate)
+                foreach (Node ch in plate.GetChildren())
+                    if (ch is CollisionShape3D sh)
+                        sh.Disabled = !courierDeck;
         // Ствол — срез носа: при смене корпуса смещаем крепление турели (Weapon)
         // на новый нос. Этап «наводки»: Muzzle больше не голый узел — турель
         // вынесена в отдельную сцену WeaponTurret.tscn (инстанс "Weapon").
+        // D3 (modeling_questions): точка орудия берётся из каталога (`WeaponPoint`
+        // = метка модели), лишь если она не задана — считаем срез носа.
+        var weaponPos = spec.WeaponPoint != Vector3.Zero
+            ? spec.WeaponPoint : new Vector3(0f, 0f, -spec.HullSize.Z * 0.5f);
         var weapon = GetNodeOrNull<Node3D>("Weapon");
         if (weapon != null)
-            weapon.Position = new Vector3(0f, 0f, -spec.HullSize.Z * 0.5f);
+            weapon.Position = weaponPos;
         else
         {
             // Legacy-сцены без турели: смещаем голый Muzzle (обратная совместимость).
             var muzzle = GetNodeOrNull<Node3D>("Muzzle");
             if (muzzle != null)
-                muzzle.Position = new Vector3(0f, 0f, -spec.HullSize.Z * 0.5f);
+                muzzle.Position = weaponPos;
         }
         // Навесные примитивы силуэта (только картинка): пересобираем с нуля —
         // их набор зависит от типа (контейнеры, груз, кили). Узел-обёртка живёт
@@ -179,10 +207,13 @@ public partial class Ship : RigidBody3D
         // HabitableVolume строится кодом (курьер несёт палубу сценой).
         BuildGeneratedDecks();
 
-        // Посадочная точка — на крыше корпуса (иначе игрок провалится в трюм).
+        // Посадочная точка — из каталога (D2: метка `Seat` модели курьера,
+        // кресло ВНУТРИ кокпита); типы без своей модели считают её от крыши.
         var seat = GetNodeOrNull<Node3D>("ShipHull/AttachPoints/Seat");
         if (seat != null)
-            seat.Position = new Vector3(0f, spec.HullSize.Y * 0.5f, 0.2f);
+            seat.Position = spec.SeatPoint != Vector3.Zero
+                ? spec.SeatPoint
+                : new Vector3(0f, spec.HullSize.Y * 0.5f, 0.2f);
 
         // Потолок угловой скорости корпуса (экспорт до _Ready — см. MakeBaseFlight).
         if (!fromExportCeiling)

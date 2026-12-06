@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[node name="A" type="Node3D"]
+
+# ascii comment
+[node name="B" type="Node3D"]

@@ -93,10 +93,14 @@ public partial class DeckHudTest : Node
 
     private void H1()
     {
-        var deck = _ship.GetNode<StaticBody3D>("Decks/DeckHull");
-        // Кабина курьера: палуба-плита 2×1×4 (верх локально y=+0.5), стены
-        // кабины до y=1.7. Точка посадки = низ капсулы (центр на +0.9 выше).
-        StickOn(deck, deck.ToGlobal(new Vector3(0f, 0.5f, 0f)));
+        // Каюта курьера по метрике модели (B4, hullSize 2.2×1.6×4.6): пол —
+        // плита DeckInterior (верх локально y=-0.6), переборка/потолок — до
+        // y=+0.7; палубные шлюзы стоят на том же полу. Точка посадки = низ
+        // капсулы (центр на +0.95 выше). DeckHull в этой метрике — ОБШИВКА
+        // корпуса (2.2×1.6×4.6), верхом она fuori кабины, поэтому для пола
+        // берём плиту.
+        var deck = _ship.GetNode<StaticBody3D>("Decks/DeckInterior");
+        StickOn(deck, deck.ToGlobal(new Vector3(0f, -0.6f, 0f)));
         string s = Ctx();
         GD.Print($"    [DeckCtx] {s} body={_player.EvaTestBootsBody()?.GetName()}" +
                  $" lp={_ship.ToLocal(_player.GlobalPosition)}");
@@ -117,11 +121,11 @@ public partial class DeckHudTest : Node
         // (~+0.95 над точкой входа) остаётся ниже габарита CABIN (мин. y=-0.5)
         // ⇒ HULL. Телепорт здесь запрещён — рвёт приварку ботинка (стендовый
         // шов не переносит привязку), поэтому сажаем заново.
-        // Габарит палубы (объединённый AABB палубных тел): y до 1.7 — верх
-        // переборок. Сажаем ботинки на верх переборки WallFore (слой Deck):
-        // центр капсулы (+0.95) оказывается над габаритом ⇒ HULL.
-        var deck = _ship.GetNode<StaticBody3D>("Decks/CabinWalls/WallFore");
-        StickOn(deck, _ship.ToGlobal(new Vector3(0f, 1.75f, -1.55f)));
+        // Габарит палубы = объединённый AABB палубных тел: верх y=+0.8
+        // (низ плиты потолка). Сажаем ботинки на ЛИСТ ПОТОЛКА (слой Deck,
+        // верх y=+0.8): центр капсулы (+0.95) оказывается над габаритом ⇒ HULL.
+        var deck = _ship.GetNode<StaticBody3D>("Decks/CabinWalls/Ceiling");
+        StickOn(deck, _ship.ToGlobal(new Vector3(0f, 0.8f, 1.4f)));
         string s = Ctx();
         GD.Print($"    [DeckCtx] {s} body={_player.EvaTestBootsBody()?.GetName()}" +
                  $" lp={_ship.ToLocal(_player.GlobalPosition)}");
@@ -133,8 +137,8 @@ public partial class DeckHudTest : Node
     {
         // Захват: курьер в пузыре «родителя» (фиктивный id — публичное поле
         // Net, тест только читает пометку). Возврат: id 0.
-        var deck = _ship.GetNode<StaticBody3D>("Decks/DeckHull");
-        StickOn(deck, deck.ToGlobal(new Vector3(0f, -0.5f, 0f)));
+        var deck = _ship.GetNode<StaticBody3D>("Decks/DeckInterior");
+        StickOn(deck, deck.ToGlobal(new Vector3(0f, -0.6f, 0f)));
         _ship.Net!.CaptureParentNetId = 999;
         string s = Ctx();
         GD.Print($"    [DeckCtx] {s} body={_player.EvaTestBootsBody()?.GetName()}" +

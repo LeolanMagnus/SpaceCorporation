@@ -71,6 +71,17 @@ public sealed class ShipTypeSpec
     /// в эти детали корабль «входит» freely, это заглушка до art-моделей.</summary>
     public readonly (Vector3 Offset, Vector3 Size, Color Color)[] Accessories;
 
+    /// <summary>Точка кресла пилота в осях корпуса, м (D2). Приходит из метки
+    /// `Seat` модели курьера (`courier.glb`): кресло ВНУТРИ кокпита, а не
+    /// «крыша корпуса». `Vector3.Zero` = точка не задана — тогда её ставит код
+    /// (старая формула от `HullSize`), чтобы типы без своей модели не падали.</summary>
+    public readonly Vector3 SeatPoint;
+
+    /// <summary>Точка орудия (турели) в осях корпуса, м (D3): ствол на носу
+    /// ниже грузовой площадки, вне груза и рейлинга. `Vector3.Zero` = код
+    /// ставит ствол в срез носа (`-HullSize.Z/2`), как раньше.</summary>
+    public readonly Vector3 WeaponPoint;
+
     /// <summary>Тип орудия корабля (этап 6, фикс стрельбы): все расчёты огня
     /// (урон щиту/корпусу, дальность, энергия на выстрел, скорострельность)
     /// ведутся по записи <see cref="WeaponCatalog.Find"/> от этого типа.
@@ -108,7 +119,8 @@ public sealed class ShipTypeSpec
                         WeaponType weapon = WeaponCatalog.DefaultWeapon,
                         ShipSizeClass sizeClass = ShipSizeClass.S,
                         float gearDrop = 0.35f,
-                        Vector3 habitableVolume = default, int decksCount = 1)
+                        Vector3 habitableVolume = default, int decksCount = 1,
+                        Vector3 seatPoint = default, Vector3 weaponPoint = default)
     {
         Type = type;
         DisplayName = displayName;
@@ -117,6 +129,8 @@ public sealed class ShipTypeSpec
         HullSize = hullSize;
         HullColor = hullColor;
         Accessories = accessories ?? System.Array.Empty<(Vector3, Vector3, Color)>();
+        SeatPoint = seatPoint;
+        WeaponPoint = weaponPoint;
         Weapon = weapon;
         SizeClass = sizeClass;
         GearDrop = gearDrop;
@@ -181,28 +195,36 @@ public static class ShipStatCatalog
                 // разгоняют раму быстрее.
                 AngularRiseTime = 0.6f,
             },
-            hullSize: new Vector3(2f, 1f, 4f),   // маленький
-            hullColor: new Color(0.95f, 0.8f, 0.1f), // жёлтый
-            // Силуэт юркого курьера: кабина-«капля» спереди + два маленьких
-            // киля-стабилизатора сзади (только картинка, см. Accessories).
-            accessories: new[]
-            {
-                (new Vector3(0f, 0.25f, -1.4f), new Vector3(1f, 0.6f, 1f),
-                 new Color(0.95f, 0.8f, 0.1f)),
-                (new Vector3(-0.8f, 0f, 1.5f), new Vector3(0.2f, 0.8f, 0.9f),
-                 new Color(0.75f, 0.62f, 0.08f)),
-                (new Vector3(0.8f, 0f, 1.5f), new Vector3(0.2f, 0.8f, 0.9f),
-                 new Color(0.75f, 0.62f, 0.08f)),
-                // Посадочное шасси (ориентир стыковки): три стойки под брюхом —
-                // носовая и две основные. Опорная плоскость шасси = нижняя грань
-                // этих боксов, станция опускает корабль шасси на палубу.
-                (new Vector3(0f, -0.675f, -1.5f), new Vector3(0.15f, 0.35f, 0.15f),
-                 new Color(0.35f, 0.35f, 0.4f)),
-                (new Vector3(-0.8f, -0.675f, 1.4f), new Vector3(0.15f, 0.35f, 0.15f),
-                 new Color(0.35f, 0.35f, 0.4f)),
-                (new Vector3(0.8f, -0.675f, 1.4f), new Vector3(0.15f, 0.35f, 0.15f),
-                 new Color(0.35f, 0.35f, 0.4f)),
-            },
+            // Габарит курьера = габарит модели `courier.glb` (C3: эталон —
+            // модель, B4; E6: приёмка tools/glb_dump.py, допуск ±0.25 м).
+            // Коллизия корпуса — этот же один бокс (B4), поэтому bbox модели
+            // обязан совпасть с ним: в tools/blender_courier_build.py это
+            // самопроверка («fits HullSize»), здесь — единственное число.
+            // Ширина 2.2 и длина 4.6 — из B4 (не «впритык»: 2.15×… это габарит
+            // в обвес, а не корпус; длина — посадочный след шасси).
+            // E6 (B4-метрика, п.7 плана): высота 1.6 → 2.3. Каюта стоит НА
+            // палубе (пол y=-0.95), а капсула игрока 1.8+0.6 радиуса —
+            // внутренняя высота каюты 1.95 м требует корпуса 2.30 м.
+            // Класс S держим: длина ≤ 5 м, ширина ≤ 2.3 м, иначе
+            // LandingPad.SiteSize = S (0) перестанет принимать курьера.
+            // Метрика одна для модели/каталога/сцены: числа —
+            // tools/blender_courier_build.py, приёмка — tools/glb_dump.py,
+            // палуба сцены — tools/apply_ship_metric.py.
+            hullSize: new Vector3(2.2f, 2.3f, 4.6f),   // маленький
+            hullColor: new Color(0.95f, 0.8f, 0.1f), // жёлтый (палитра A4)
+            // B5: силуэт курьера целиком в GLB (корпус, грузовая рама, груз,
+            // кокпит, RCS со скобами, шасси, баки, буферы, рейлинг) —
+            // примитивы-навесы не нужны, массив пуст. Для типов без своей
+            // модели (хаулер/фрейтер, C4) навесы остаются временным силуэтом.
+            accessories: System.Array.Empty<(Vector3, Vector3, Color)>(),
+            // D2: кресло пилота — внутри кокпита (метка `Seat` модели), а не
+            // на крыше корпуса; код больше не считает его от HullSize.Y.
+            // E6 (п.7): метка `Seat` модели = низ на верху пола каюты
+            // (-0.95) + 0.90 → y=-0.05; сцена держит ровно ту же точку.
+            seatPoint: new Vector3(0f, -0.05f, 0.55f),
+            // D3: ствол турели на носу ниже грузовой площадки — вне груза и
+            // рейлинга (луч наводки свободен), а не в срезе носа.
+            weaponPoint: new Vector3(0f, -0.35f, -2.2f),
             // Стартовый корабль игрока — вооружён лазерной турелью (этап 6,
             // фикс стрельбы): все расчёты огня идут по WeaponCatalog.
             weapon: WeaponType.LaserTurret,

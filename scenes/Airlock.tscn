@@ -16,6 +16,24 @@ size = Vector3(0.1, 2.2, 1.2)
 [sub_resource type="BoxMesh" id="BoxMesh_side"]
 size = Vector3(0.1, 2.2, 1.2)
 
+; Каркас торцевой стены вокруг проёма двери (створ Door.tscn 1.2×2.2×0.1):
+; перемычка над проёмом, стойки по бокам проёма и порожек заподлицо с полом
+; (y -1.00…-0.95 в осях корабля: он же закрывает щель под створом между
+; плитой палубы и полом шлюза). СТОЙКИ ЗАПОДЛИЦО со стенками шлюза
+; (BoxShape3D_side 0.1 при x=±0.5 → внутренний проход ±0.45): стойка 0.2
+; центром на x=±0.55 занимает 0.45…0.65 — кромка стойки ровно на линии
+; стенки, ступеньки внутрь проёма нет (иначе капсула r=0.3 цепляет торец
+; partition при проходе, «glide-into-step»). Проём (x ±0.45, y -0.95…1.15)
+; свободен: капсула (r=0.3) проходит с минимальным зазором по бокам.
+[sub_resource type="BoxShape3D" id="BoxShape3D_endheader"]
+size = Vector3(1.2, 0.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_endjamb"]
+size = Vector3(0.2, 2.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_endsill"]
+size = Vector3(1.2, 0.05, 0.1)
+
 [node name="Airlock" type="Node3D"]
 script = ExtResource("1_airlock")
 
@@ -30,6 +48,11 @@ shape = SubResource("BoxShape3D_floor")
 [node name="Mesh" type="MeshInstance3D" parent="Floor"]
 mesh = SubResource("BoxMesh_floor")
 
+; Перегородки с проёмами под двери (створы Door.tscn — 1.4×2.0×0.15 в
+; z=±0.55, сдвиг ±1.3 по X): верхняя перемычка, боковые стойки и нижний
+; порожек по периметру проёма, сам проём (1.2×2.0) свободен. Порожек 0.05 —
+; по логике шлюза пол коробки проходит насквозь, но физически капсула
+; (радиус 0.3) иначе перетирает кромку пола при входе/выходе.
 [node name="Ceiling" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
 collision_layer = 256
@@ -63,6 +86,48 @@ shape = SubResource("BoxShape3D_side")
 [node name="Mesh" type="MeshInstance3D" parent="WallStarboard"]
 mesh = SubResource("BoxMesh_side")
 
+[node name="EndExt" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.55)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Header" type="CollisionShape3D" parent="EndExt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_endheader")
+
+[node name="JambA" type="CollisionShape3D" parent="EndExt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0, 0)
+shape = SubResource("BoxShape3D_endjamb")
+
+[node name="JambB" type="CollisionShape3D" parent="EndExt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 0)
+shape = SubResource("BoxShape3D_endjamb")
+
+[node name="Sill" type="CollisionShape3D" parent="EndExt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.025, 0)
+shape = SubResource("BoxShape3D_endsill")
+
+[node name="EndInt" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.55)
+collision_layer = 256
+collision_mask = 0
+
+[node name="Header" type="CollisionShape3D" parent="EndInt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+shape = SubResource("BoxShape3D_endheader")
+
+[node name="JambA" type="CollisionShape3D" parent="EndInt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 0, 0)
+shape = SubResource("BoxShape3D_endjamb")
+
+[node name="JambB" type="CollisionShape3D" parent="EndInt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0, 0)
+shape = SubResource("BoxShape3D_endjamb")
+
+[node name="Sill" type="CollisionShape3D" parent="EndInt"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.025, 0)
+shape = SubResource("BoxShape3D_endsill")
+
 [node name="DoorExternal" parent="." instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.55)
 SlideDir = Vector3(1, 0, 0)
@@ -73,13 +138,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, -0.55)
 SlideDir = Vector3(-1, 0, 0)
 SlideDistance = 1.3
 
-# Точка крепления Kind.Hatch (NetId=1, docs/habitable-deck-plan.md §3.4):
-# центр бокса шлюза — сервер может «поставить» игрока внутрь шлюза одним
-# RequestAttach(ownerShipNetId, 1), минуя физику перелёта (телепорт через
-# шлюз уместен при реконнекте/спавне; обычный игровой вход — F-цикл).
 [node name="HatchPoint" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
 script = ExtResource("3_attach")
 Kind = 2
 NetId = 1
 PlayerOffset = Vector3(0, 0.4, 0)
+
+; Точка крепления Kind.Hatch (NetId=1, docs/habitable-deck-plan.md §3.4):
+; центр бокса шлюза — сервер может «поставить» игрока внутрь шлюза одним
+; RequestAttach(ownerShipNetId, 1), минуя физику перелёта (телепорт через
+; шлюз уместен при реконнекте/спавне; обычный игровой вход — F-цикл).

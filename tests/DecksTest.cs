@@ -346,8 +346,14 @@ public partial class DecksTest : Node
               && interior.Position == ip);
 
         var hatch = _ship.GetNode<Airlock>("Decks/Airlock");
-        Check("п.7.5в: шлюз вернулся на сцена-позицию (y=-0.4, z=2.15)",
-              Mathf.Abs(hatch.Position.Y + 0.4f) < 0.01f
-              && Mathf.Abs(hatch.Position.Z - 2.15f) < 0.01f);
+        GD.Print($"[D6DBG] scene={_sceneDeckPos} air={hatch.Position} airR={_ship.GetNode<Airlock>("Decks/AirlockR").Position}");
+        // Эталон — сцена-трансформа из Decks (снимается в BuildWorld ДО
+        // перестроек): цифры метрике модели, поэтому сравниваем с пойманным
+        // значением, а не с литералом прошлой метрики.
+        Check("п.7.5в: шлюз вернулся на сцена-позицию палубы",
+              _sceneDeckPos.TryGetValue("Airlock", out var ap)
+              && hatch.Position == ap
+              && _sceneDeckPos.TryGetValue("AirlockR", out var arp)
+              && _ship.GetNode<Airlock>("Decks/AirlockR").Position == arp);
     }
 }

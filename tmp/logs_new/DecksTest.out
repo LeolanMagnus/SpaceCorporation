@@ -1,0 +1,71 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+[DECKS] start
+WARNING: Node 'Decks/AirlockR/HatchPoint' was modified from inside an instance, but it has vanished.
+   at: instantiate (scene/resources/packed_scene.cpp:312)
+   C# backtrace (most recent call first):
+       [0] Godot.GodotObject Godot.NativeCalls.godot_icall_1_363(nint, nint, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:3348)
+       [1] Godot.Node Godot.PackedScene.Instantiate(Godot.PackedScene+GenEditState) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/PackedScene.cs:132)
+       [2] T Godot.PackedScene.Instantiate<T>(Godot.PackedScene+GenEditState) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/PackedSceneExtensions.cs:20)
+       [3] void SpaceCorporation.Tests.DecksTest.BuildWorld() (F:\petprojects\SpaceCorporation\tests\DecksTest.cs:77)
+       [4] void SpaceCorporation.Tests.DecksTest._PhysicsProcess(double) (F:\petprojects\SpaceCorporation\tests\DecksTest.cs:65)
+       [5] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2648)
+       [6] bool SpaceCorporation.Tests.DecksTest.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.Tests.DecksTest_ScriptMethods.generated.cs:150)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+ERROR: NetworkManager: коллизия ключа точки крепления (1, 1) (/root/DecksTest/World/TestShip/Decks/Airlock/DoorInternal уже занимает её)
+   at: void SpaceCorporation.NetworkManager.RegisterAttachPoint(SpaceCorporation.AttachPoint) (res://scripts/net/NetworkManager.Registries.cs:46)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void SpaceCorporation.NetworkManager.RegisterAttachPoint(SpaceCorporation.AttachPoint) (F:\petprojects\SpaceCorporation\scripts\net\NetworkManager.Registries.cs:46)
+       [2] void SpaceCorporation.AttachPoint._Ready() (F:\petprojects\SpaceCorporation\scripts\entities\AttachPoint.cs:62)
+       [3] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2660)
+       [4] bool Godot.Node3D.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node3D.cs:1127)
+       [5] bool SpaceCorporation.AttachPoint.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.AttachPoint_ScriptMethods.generated.cs:60)
+       [6] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+       [7] void Godot.NativeInterop.NativeFuncs.godotsharp_method_bind_ptrcall(nint, nint, System.Void**, System.Void*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:380)
+       [8] void Godot.NativeCalls.godot_icall_3_912(nint, nint, nint, Godot.NativeInterop.godot_bool, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:8061)
+       [9] void Godot.Node.AddChild(Godot.Node, bool, Godot.Node+InternalMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:848)
+       [10] void SpaceCorporation.Tests.DecksTest.BuildWorld() (F:\petprojects\SpaceCorporation\tests\DecksTest.cs:81)
+       [11] void SpaceCorporation.Tests.DecksTest._PhysicsProcess(double) (F:\petprojects\SpaceCorporation\tests\DecksTest.cs:65)
+       [12] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2648)
+       [13] bool SpaceCorporation.Tests.DecksTest.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (F:\petprojects\SpaceCorporation\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\SpaceCorporation.Tests.DecksTest_ScriptMethods.generated.cs:150)
+       [14] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+PASS D1Catalog: п.7.4: у Hauler задан HabitableVolume, 1 палуба
+PASS D1Catalog: п.7.4: у Freighter задан HabitableVolume
+PASS D1Catalog: п.7.4: у курьера каюту задаёт сцена, не каталог
+PASS D1Catalog: п.7.4: каюта Hauler вписана в габарит корпуса
+PASS D2Build: п.7.4: Hauler: код построил пол каюты
+PASS D2Build: п.7.4: Hauler: код построил потолок каюты
+PASS D2Build: п.7.4: Hauler: код построил стены каюты (4+ куска)
+PASS D2Build: п.7.4: пол каюты на слое Deck
+PASS D2Build: п.7.4: верх пола каюты выше днища корпуса и под потолком
+PASS D2Build: п.7.4: пол каюты по ширине = HabitableVolume.X
+PASS D2Build: п.7.5: Hauler: сцена-палуба курьера вырезана (DeckHull)
+PASS D2Build: п.7.5: Hauler: вырезаны стены каюты курьера
+PASS D2Build: п.7.5: шлюз перенесён в кормовую стенку каюты
+PASS D3Hatch: п.7.5b: ботинки липнут к кормовой стенке каюты
+PASS D3Hatch: п.7.5b: шлюз виден из кабины (hover-подсказка)
+ERROR: Condition "det == 0" is true.
+   at: invert (core/math/basis.cpp:47)
+[PROBE d4] body=GenCabinFloor pos=(0, -0.10000008, 2.8989437)
+PASS D4DeckStand: п.7.5a: ботинки липнут к код-полу каюты
+PASS D4DeckStand: п.7.5a: носитель-корабль найден, clip-исключения выставлены
+PASS D5Cycle: п.7.5b: старт из кабины — двери закрыты
+PASS D5Cycle: п.7.5b: у шлюза из кабины подсказка «наружную»
+[HATCH] try inside=False ext=False int=False mode=Jetpack
+[net] EVA: Шлюзование: наружная дверь открыта — влетай внутрь
+PASS D5Cycle: п.7.5b: в шлюзе подсказка — шлюзование
+[HATCH] try inside=True ext=True int=False mode=Jetpack
+[net] EVA: ботинки включены (наклон 0°)
+[net] EVA: Шлюзование завершено: давление выровнено, внутренняя дверь открыта
+PASS D5Cycle: п.7.5b: игрок в шлюзе в ботинках
+PASS D5Cycle: п.7.5b: наружная закрыта, внутренняя открыта
+PASS D5Cycle: п.7.5b: подсказка — выход в космос (обратный цикл)
+PASS D6Revert: п.7.5в: код-узлы Hauler удалены при возврате
+PASS D6Revert: п.7.5в: сцена-палуба курьера вернулась в Decks
+PASS D6Revert: п.7.5в: сцена-трансформы палубы не изменились
+[D6DBG] scene=System.Collections.Generic.Dictionary`2[System.String,Godot.Vector3] air=(0, -0.6, 2.15) airR=(0, -0.6, -2.15)
+PASS D6Revert: п.7.5в: шлюз вернулся на сцена-позицию палубы
+RESULT checks=27 failures=0
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
