@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[node name="A" type="Node3D"]
-
-# метрика B4, п.7: шлюзы
-[node name="B" type="Node3D"]
