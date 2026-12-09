@@ -1,0 +1,12 @@
+[gd_resource type="AudioBusLayout" format=3]
+
+[resource]
+bus/1/name = &"SFX"
+bus/1/send = &"Master"
+bus/1/volume_db = 0.0
+bus/2/name = &"Engines"
+bus/2/send = &"Master"
+bus/2/volume_db = -2.0
+bus/3/name = &"Ambient"
+bus/3/send = &"Master"
+bus/3/volume_db = -4.0

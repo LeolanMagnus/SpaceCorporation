@@ -548,6 +548,13 @@ public partial class Ship : RigidBody3D
             _hasLastFireTime = true;
             SubmitFireToServer(aimPoint);
         }
+
+        // Звук выстрела (docs/audio-plan.md шаг 3): здесь, а не в серверном
+        // приёме — гейты (кулдаун/энергия) уже пройдены, точка общая для
+        // авторитета и клиента. aimPoint ~ ствол, слышно и остальным пирам
+        // (3D-позиционный эффект). Игровая логика звук не читает — сеть не трогается.
+        AudioManager.Instance?.PlaySfx(AudioManager.Instance.Shot, aimPoint);
+
         return true;
     }
 
