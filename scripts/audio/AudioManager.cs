@@ -32,6 +32,12 @@ public partial class AudioManager : Node
 
     // ── Пул 3D-проигрывателей одноразовых SFX ──────────────────────────────
     private const int PoolSize = 8;
+    /// <summary>3D-корень пула SFX. AudioStreamPlayer3D обязан стоять в
+    /// иерархии Node3D, иначе его Transform3D ни к чему не привязан и позиция
+    /// источника (GlobalPosition в PlaySfx) не работает: весь пул звучал бы из
+    /// одной точки вне микса и не аттенюировался от камеры. Автозагрузка —
+    /// обычный Node, поэтому для плееров нужен отдельный Node3D-родитель.</summary>
+    private Node3D _sfxRoot = null!;
     private readonly AudioStreamPlayer3D[] _pool = new AudioStreamPlayer3D[PoolSize];
     private int _poolCursor;
 
@@ -52,7 +58,7 @@ public partial class AudioManager : Node
         EngineLoop = LoadStream("engine_loop.wav", loop: true);
         RcsLoop = LoadStream("rcs_loop.wav", loop: true);
 
-        _ambientPlayer = new AudioStreamPlayer { Bus = "Ambient", VolumeDb = -6.0f };
+        _ambientPlayer = new AudioStreamPlayer { Bus = "Ambient", VolumeDb = -2.0f };
         AddChild(_ambientPlayer);
         if (Ambient != null)
         {
@@ -60,6 +66,17 @@ public partial class AudioManager : Node
             _ambientPlayer.Play();
         }
 
+        // ВАЖНО (баг «не слышно выстрелов»): пул создавался детьми самой
+        // автозагрузки — ОБЫЧНОГО Node. AudioStreamPlayer3D вне иерархии Node3D
+        // не привязывает Transform3D ни к одному родительскому трансформу:
+        // GlobalPosition (куда PlaySfx пишет точку события) не действует, и
+        // весь пул звучал из одной точки вне микса — SFX выстрелов тонул в
+        // эмбиенте и не локализовывался. Правильный родитель 3D-плеера —
+        // Node3D: заводим SfxRoot (Node3D в корне сцены), плееры — его дети,
+        // тогда GlobalPosition = мировая точка события и 3D-аттенюация от
+        // активной камеры работает как задумано.
+        _sfxRoot = new Node3D { Name = "SfxRoot" };
+        AddChild(_sfxRoot);
         for (int i = 0; i < PoolSize; i++)
         {
             _pool[i] = new AudioStreamPlayer3D
@@ -71,7 +88,7 @@ public partial class AudioManager : Node
                 AttenuationModel = AudioStreamPlayer3D.AttenuationModelEnum.InverseDistance,
                 MaxDb = -4.0f,
             };
-            AddChild(_pool[i]);
+            _sfxRoot.AddChild(_pool[i]);
         }
 
         RegisterDebugButtons();
