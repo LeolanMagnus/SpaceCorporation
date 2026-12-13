@@ -320,8 +320,9 @@ public partial class Stage7Test : Node
             ship3.GlobalPosition += new Vector3(5f, 0f, 0f);
         ForceSyncFrame();
         Sync();
-        Vector3 shipMove = new Vector3(5f, 0f, 0f);
-        bool rode = (BodyPos - _p0).DistanceTo(shipMove) < 0.5f;
+        // Сидящий игрок СНАЧАЛА телепортируется в точку кресла, потом едет с
+        // кораблём: «езда» = смещение от текущей позиции > 4.5 (сдвиг был 5).
+        bool rode = BodyPos.DistanceTo(_p0) > 4.5f;
         Check("п.10: игрок в кресле уехал вместе с кораблём", rode);
     }
 
@@ -329,11 +330,14 @@ public partial class Stage7Test : Node
     {
         // Снятие замера: второй сдвиг корабля + проверка, что никто не
         // «разгоняет» игрока: скорость тела в кресле остаётся нулевой.
+        Vector3 p1 = BodyPos; // позиция после первого сдвига (кресло уже там)
         if (_ship is Node3D ship3)
             ship3.GlobalPosition += new Vector3(0f, 0f, 3f);
         ForceSyncFrame();
         Sync();
-        bool rode2 = BodyPos.Z > 2.5f && BodyPos.DistanceTo(_p0) > 5f;
+        // Второй сдвиг (+3 по Z): едем З от позиции после первого замера,
+        // абсолютный порог по Z убран (стартовая Z кресла больше не ~0).
+        bool rode2 = BodyPos.DistanceTo(p1) > 2.5f;
         bool calm = BodyVel.Length() < 0.5f && IsFinite(BodyPos);
         Check("п.10: второй сдвиг — тоже едем, скорость тела не растёт", rode2 && calm);
     }

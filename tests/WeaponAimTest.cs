@@ -215,7 +215,7 @@ public partial class WeaponAimTest : Node
         var ship = (Ship)GD.Load<PackedScene>("res://scenes/Ship.tscn").Instantiate();
         AddChild(ship);
 
-        Check(ship.GetNodeOrNull<WeaponTurret>("Weapon") != null,
+        Check(ship.GetNodeOrNull<WeaponTurret>("ShipHull/Weapon") != null,
             "Ship.tscn: орудие — инстанс отдельной сцены WeaponTurret (узел Weapon)");
         Check(ship.BeamOriginForTest() != Vector3.Zero
               && (ship.BeamOriginForTest() - ship.GlobalPosition).Length() > 0.5f,
@@ -230,7 +230,7 @@ public partial class WeaponAimTest : Node
             "EquipWeapon(Red): тип орудия сменился");
         Check(Mathf.Abs(ship.AimToleranceForTest() - Mathf.DegToRad(5f)) < 1e-4f,
             "EquipWeapon(Red): серверный угловой допуск = угол наводки 5° (единый конус)");
-        var turretBodyMat = ship.GetNode<MeshInstance3D>("Weapon/Body").MaterialOverride as StandardMaterial3D;
+        var turretBodyMat = ship.GetNode<MeshInstance3D>("ShipHull/Weapon/Body").MaterialOverride as StandardMaterial3D;
         Check(turretBodyMat != null && turretBodyMat.AlbedoColor.R > 0.5f,
             "EquipWeapon(Red): меш турели перекрашен в красный");
         Check(ship.Weapon.BeamColor.R > 0.5f, "EquipWeapon(Red): трассер — красный");
@@ -333,7 +333,7 @@ public partial class WeaponAimTest : Node
         // Дефолтная синяя турель до первой смены — в Ship.tscn меш синий.
         var fresh = (Ship)GD.Load<PackedScene>("res://scenes/Ship.tscn").Instantiate();
         AddChild(fresh);
-        var freshMat = fresh.GetNode<MeshInstance3D>("Weapon/Body").MaterialOverride as StandardMaterial3D;
+        var freshMat = fresh.GetNode<MeshInstance3D>("ShipHull/Weapon/Body").MaterialOverride as StandardMaterial3D;
         Check(freshMat != null && freshMat.AlbedoColor.B > 0.5f && freshMat.AlbedoColor.R < 0.4f,
             "свежий корабль: меш орудия — синий (дефолт WeaponSpec.DefaultMeshColor)");
     }

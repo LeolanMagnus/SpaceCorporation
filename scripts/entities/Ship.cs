@@ -149,8 +149,8 @@ public partial class Ship : RigidBody3D
         // только у коллизии, картинка — модель типа (пока есть лишь Courier)
         // плюс навесы силуэта (HullAccessories).
         var collision = GetNodeOrNull<CollisionShape3D>("CollisionShape3D");
-        if (collision?.Shape is BoxShape3D box)
-            box.Size = spec.HullSize;
+        if (collision != null)
+            collision.Shape = new BoxShape3D { Size = spec.HullSize };
         // [fix-shapes] коллизия корпуса: один query-бокс HullSize (сцена,
         // disabled) — по нему стыковка (IntersectShape в Ship.Docking.cs берёт
         // Shape узла) и Stage1Test сверяют габарит. Физических плит оболочки
@@ -162,58 +162,51 @@ public partial class Ship : RigidBody3D
         // открытый пункт отчёта; герметичность каюты держит палуба слоя Deck
         // (Decks/*) + шлюз.
 
-        // HABDECK шаг 10 (план «обитаемые каюты и палубы»): для Courier —
-        // готовая Blender-модель assets/models/courier.glb (габариты 1:1 с
-        // коллизией, нос −Z). Коллизия/физика — по-прежнему бокс.
-        var courier = GetNodeOrNull<Node3D>("ShipHull/CourierModel");
-        if (courier != null)
-            courier.Visible = spec.Type == ShipType.Courier;
-        // D1 (оболочка корпуса, HabDeckTest Clip4 п.0.4): бортовые плиты слоя
-        // Ship (ShipHull/Hull*Plate) включаем только курьеру — их метрика
-        // курьерская (x=±1.05). Для генерируемых кают (Hauler/Freighter) лишняя
-        // физика слоя Ship в трюме мешает и лучам стендов, и захвату швартовки
-        // (их борт держит код-стенка слоя Deck). Выключаем узел (не Free):
-        // сцена-палуба курьера при переключении тоже вырезается, а плиты —
-        // её часть габарита и возвращаются вместе с курьером.
-        bool courierDeck = spec.HabitableVolume == Vector3.Zero;
-        foreach (var plateName in new[] { "HullPortPlate", "HullStbdPlate" })
-            if (GetNodeOrNull<Node3D>("ShipHull/" + plateName) is { } plate)
-                foreach (Node ch in plate.GetChildren())
-                    if (ch is CollisionShape3D sh)
-                        sh.Disabled = !courierDeck;
+        // Визуал корпуса по типу: у каждого типа своя сцена (scenes/Ship.tscn —
+        // курьер, ShipHauler.tscn, ShipContainerFreighter.tscn). Коллизия/физика
+        // — по-прежнему один бокс HullSize (перестраивается выше); силуэт
+        // не-курьеров — каталожные навесы HullAccessories (пересобираются ниже).
         // Ствол — срез носа: при смене корпуса смещаем крепление турели (Weapon)
         // на новый нос. Этап «наводки»: Muzzle больше не голый узел — турель
         // вынесена в отдельную сцену WeaponTurret.tscn (инстанс "Weapon").
         // D3 (modeling_questions): точка орудия берётся из каталога (`WeaponPoint`
         // = метка модели), лишь если она не задана — считаем срез носа.
-        var weaponPos = spec.WeaponPoint != Vector3.Zero
-            ? spec.WeaponPoint : new Vector3(0f, 0f, -spec.HullSize.Z * 0.5f);
-        var weapon = GetNodeOrNull<Node3D>("Weapon");
-        if (weapon != null)
-            weapon.Position = weaponPos;
-        else
+        // Орудие стоит у nosesреза сценой (инстанс Weapon под ShipHull);
+        // при смене типа переставляем на новый нос каталожной точкой.
+        // Орудие стоит у nosesреза СЦЕНОЙ корабля (инстанс Weapon под ShipHull
+        // у каждого типа на своём носу — переставлять по каталогу нельзя:
+        // WeaponPoint описывает СТАРЫЙ генерируемый силуэт). Каталог — только
+        // фолбэк для сцен без турели (legacy Muzzle).
+        if (GetNodeOrNull<Node3D>("ShipHull/Weapon") == null)
         {
-            // Legacy-сцены без турели: смещаем голый Muzzle (обратная совместимость).
+            var weaponPos = spec.WeaponPoint != Vector3.Zero
+                ? spec.WeaponPoint : new Vector3(0f, 0f, -spec.HullSize.Z * 0.5f);
             var muzzle = GetNodeOrNull<Node3D>("Muzzle");
             if (muzzle != null)
                 muzzle.Position = weaponPos;
         }
-        // Навесные примитивы силуэта (только картинка): пересобираем с нуля —
-        // их набор зависит от типа (контейнеры, груз, кили). Узел-обёртка живёт
-        // под ShipHull, сами меш-инстансы пересоздаются при каждой смене типа.
+        // Кресло: трансформ задаёт сцена корабля (инстанс Seat.tscn-узел
+        // AttachPoints/Seat в каждой сцене-типе). Position НЕ перетираем:
+        // каталог описывает место ТОЧКИ ПРИСТЫКОВКИ, а не трансформ узла.
+        // Фолбэк для урезанных сцен без Seat — пустой Seat там же (сцены
+        // типов Seat.tscn-инстанс не несут: узел висит в группе attach_point
+        // с _Ready, Player AttachToDefaultPoint находит его по группе).
+        if (GetNodeOrNull<Node3D>("ShipHull/AttachPoints/Seat") == null)
+        {
+            var seat = new Node3D
+            {
+                Name = "Seat",
+                Position = new Vector3(0f, spec.HullSize.Y * 0.5f, 0.2f),
+            };
+            GetNodeOrNull<Node3D>("ShipHull/AttachPoints")?.AddChild(seat);
+        }
+
+        // Навесные примитивы силуэта (чистая картинка, без коллизий): каталог
+        // задаёт их набор на тип (груз/кабина/шасси). В-scene-сцены-наследники
+        // (ShipHauler/ShipContainerFreighter) уже несут свой корпус, но тот же
+        // инстанс при смене типа обязан пересобрать навесы каталога — их
+        // проверяет Stage1Test (ShipHull/HullAccessories).
         RebuildHullAccessories(spec);
-
-        // F2.3 (фаза 2, «обитаемые палубы»): жилая каюта типов каталога с
-        // HabitableVolume строится кодом (курьер несёт палубу сценой).
-        BuildGeneratedDecks();
-
-        // Посадочная точка — из каталога (D2: метка `Seat` модели курьера,
-        // кресло ВНУТРИ кокпита); типы без своей модели считают её от крыши.
-        var seat = GetNodeOrNull<Node3D>("ShipHull/AttachPoints/Seat");
-        if (seat != null)
-            seat.Position = spec.SeatPoint != Vector3.Zero
-                ? spec.SeatPoint
-                : new Vector3(0f, spec.HullSize.Y * 0.5f, 0.2f);
 
         // Потолок угловой скорости корпуса (экспорт до _Ready — см. MakeBaseFlight).
         if (!fromExportCeiling)
@@ -249,8 +242,8 @@ public partial class Ship : RigidBody3D
         // в дереве до конца кадра, и новые `Accessory{i}` при коллизии имён
         // Godot переименовывает в `Accessory0@2` — путь перестаёт быть
         // предсказуемым. Узлы — чистая картинка, обработчиков у них нет.
-        foreach (Node child in wrap.GetChildren())
-            child.Free();
+        foreach (Node c in wrap.GetChildren())
+            c.Free();
         for (int i = 0; i < spec.Accessories.Length; i++)
         {
             var (offset, size, color) = spec.Accessories[i];
@@ -286,6 +279,10 @@ public partial class Ship : RigidBody3D
     private void SetShipTypeLocal(ShipTypeSpec spec, bool fromExportCeiling = false)
     {
         ApplyShipTypeSpec(spec, fromExportCeiling);
+        // Кэш габарита кабины (DeckCabin) считается по палубным телам СЦЕНЫ —
+        // при смене типа (стенд ShipTestSetType перенагружает сцену-наследник)
+        // тела другие, кэш сбрасываем, иначе AABB старого типа ответит.
+        DeckCabin.Invalidate(this);
         _baseFlight = spec.Base;
         if (fromExportCeiling)
             _baseFlight.MaxAngularSpeed = MaxAngularSpeed; // экспорт до _Ready (тест п.12)
@@ -609,7 +606,7 @@ public partial class Ship : RigidBody3D
         // Шаг 3.3 + этап «наводки»: начало луча — срез ствола турели из отдельной
         // сцены WeaponTurret.tscn (Ship.tscn: инстанс "Weapon", дочка Pivot/Muzzle);
         // legacy-голый "Muzzle" остаётся фолбэком для старых сцен/сценариев.
-        _weapon = GetNodeOrNull<WeaponTurret>("Weapon");
+        _weapon = GetNodeOrNull<WeaponTurret>("ShipHull/Weapon");
         _muzzle = (Node3D?)_weapon?.MuzzleNode ?? GetNodeOrNull<Node3D>("Muzzle");
         // Этап 4, шаг 4.7: форма корпуса для IntersectShape-запроса контакта со
         // станцией (Ship.tscn: CollisionShape3D, BoxShape3D 2×1×4).

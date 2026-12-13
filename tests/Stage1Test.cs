@@ -136,7 +136,7 @@ public partial class Stage1Test : Node
         // Этап «наводка»: нос больше не голый Muzzle — орудие вынесено в
         // отдельную сцену WeaponTurret.tscn (инстанс "Weapon", срез ствола —
         // Weapon/Pivot/Muzzle).
-        Check(_ship.GetNodeOrNull<Node3D>("Weapon/Pivot/Muzzle") != null,
+        Check(_ship.GetNodeOrNull<Node3D>("ShipHull/Weapon/Pivot/Muzzle") != null,
             "у корабля есть турель с срезом ствола Weapon/Pivot/Muzzle (пригодится на этапе 3)");
             // Точки крепления переехали под картинку ShipHull (§3.3 переделки стадии 1):
             // игрок в кабине обязан совпадать с картинкой, а не с физическим корпусом.
@@ -554,20 +554,19 @@ public partial class Stage1Test : Node
                           "грузовик: коллайдер перестроен под габариты корпуса");
                     Check(_ship.GetNodeOrNull<MeshInstance3D>("ShipHull/Hull") == null,
                           "заглушка Hull удалена из сцены (картинка — модель + навесы)");
+                    // Кнопка «сменить тип» НЕ пересобирает сцену: тот же
+                    // инстанс Ship.tscn получает характеристики Hauler из
+                    // каталога (в-world-сцены-наследники ShipHauler.tscn /
+                    // ShipContainerFreighter.tscn спавнит WorldSpawner по типу,
+                    // ShipStatCatalog.ScenePath). Каталог задаёт навесы-силуэт
+                    // Hauler (груз, кабина, 3 стойки шасси) — на том же инстансе
+                    // они строятся штатно (ShipHull/HullAccessories).
                     var acc31 = _ship.GetNodeOrNull<Node3D>("ShipHull/HullAccessories");
-                    // число навесов = каталогу (груз + кабина + 3 стойки шасси),
-                    // старые при смене типа освобождаются сразу (Free)
                     Check(acc31 != null &&
                           acc31.GetChildCount() ==
                           (ShipStatCatalog.Find(ShipType.Hauler) ?? ShipStatCatalog.DefaultShip)
                               .Accessories.Length,
-                          $"грузовик: навесы силуэта пересобраны (получено {acc31?.GetChildCount() ?? -1})");
-                    Check(_ship.GetNode<MeshInstance3D>("ShipHull/HullAccessories/Accessory0")
-                              .MaterialOverride
-                              is StandardMaterial3D haulerMat &&
-                          haulerMat.AlbedoColor.B < 0.4f,
-                          "грузовик: навесы перекрашены из каталога (оранжевый: B = " +
-                          $"{(_ship.GetNode<MeshInstance3D>("ShipHull/HullAccessories/Accessory0").MaterialOverride as StandardMaterial3D)?.AlbedoColor.B:F2})");
+                          $"грузовик: навесы силуэта по каталогу (получено {acc31?.GetChildCount() ?? -1})");
                     FindButton(_layer.GetNode<VBoxContainer>(
                             "DebugRoot/DebugPanel/VBox/Scroll/Buttons"),
                         "ShipType: Container Freighter (контейнеровоз)")

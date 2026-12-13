@@ -271,10 +271,19 @@ public partial class CapRideTest : Node
             case Phase.Cap2Check:
             {
                 float off = _player!.GlobalPosition.DistanceTo(_small!.GlobalPosition);
+                // Игрок пристёгнут к креслу: его позиция обязана совпадать с позой
+                // кресла (+ PlayerOffset — поза капсулы), а не с центром корабля.
+                // Курьерская сцена ставит кресло смещённым к корме (0, 0.9, -1.1),
+                // поэтому привязка к центру тела (старый порог 2 м) больше не годится:
+                // проверяем точное следование креслу и «сидение внутри кабины».
+                float seatErr = _player.GlobalPosition.DistanceTo(
+                    _seat.ToGlobal(_seat.PlayerOffset));
                 Check(_player.IsAttached && _player.AttachedTo == _seat,
                       "Cap2: игрок всё ещё в кресле курьера");
-                Check(off < 2f,
-                      $"Cap2: позиция игрока следует за курьером (offset {off:F2} м < 2 м)");
+                Check(seatErr < 0.01f,
+                      $"Cap2: позиция игрока следует за креслом (err {seatErr:F3} м)");
+                Check(off < 3f,
+                      $"Cap2: игрок в пределах кабины курьера (off {off:F2} м от центра)");
                 _phase = Phase.Cap3Setup;
                 break;
             }
@@ -286,7 +295,7 @@ public partial class CapRideTest : Node
                 Check(!_player.IsAttached, $"Cap3: отстёжка из кресла (IsAttached={_player.IsAttached})");
                 _player.EvaTestSetMode(EvaMode.Jetpack);
 
-                _deck = _small!.GetNode<StaticBody3D>("Decks/DeckHull");
+                _deck = _small!.GetNode<StaticBody3D>("ShipHull/DeckHull");
                 Vector3 deckWorld = _deck.ToGlobal(Vector3.Zero);
                 // Капсула над центром палубы: точка контакта — верх палубы.
                 _player.GlobalPosition = deckWorld + Vector3.Up * 1.2f;

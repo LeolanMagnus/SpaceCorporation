@@ -85,10 +85,14 @@ public partial class DeckProbe : Node3D
 
     private void DumpDecks()
     {
-        foreach (Node c in _ship.GetNode<Node3D>("Decks").GetChildren())
+        // Сцены кораблей больше не содержат узел `Decks` (генератор палуб
+        // Ship.Decks.cs удалён): DeckHull/CabinWalls лежат прямо в ShipHull.
+        var hull = _ship.GetNodeOrNull<Node3D>("ShipHull");
+        if (hull == null) return;
+        foreach (Node c in hull.GetChildren())
             if (c is Node3D n3d)
                 GD.Print($"[PROBE] deck child {n3d.Name} pos={n3d.Position}");
-        foreach (Node c in _ship.GetNode<Node3D>("Decks").FindChildren("*", "CollisionShape3D", true))
+        foreach (Node c in hull.FindChildren("*", "CollisionShape3D", true))
         {
             var sh = (CollisionShape3D)c;
             GD.Print($"[PROBE] shape {sh.GetPath()} global={sh.GlobalPosition} "

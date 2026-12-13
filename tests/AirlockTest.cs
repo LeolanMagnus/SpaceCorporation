@@ -50,7 +50,7 @@ public partial class AirlockTest : Node
     private Ship? _ship;
     private Airlock? _lock;
     private StaticBody3D? _floor;   // Decks/Airlock/Floor
-    private StaticBody3D? _deck;    // Decks/DeckInterior
+    private StaticBody3D? _deck;    // ShipHull/DeckHull
     private BoxShape3D? _hullShape; // форма корпуса (для замера локального z)
                 // Внутренняя грань палубы DeckHull (пол) — z_local=2.3: лёт
                 // внутрь останавливаем ЗАДОЛГО до неё (иначе капсула front
@@ -59,7 +59,7 @@ public partial class AirlockTest : Node
                 // капсулы — шаг п.8.5 физически блокирован). Стоп-зона
                 // 1.35..1.85: центр капсулы в боксе шлюза (< 2.75) и за
                 // запасом 0.45 от торца палубы.
-                private Vector3 _zCut = new(1.95f, 2.15f, 2.55f); // задняя стенка / ось шлюза / наружная дверь
+                private Vector3 _zCut = new(2.45f, 2.75f, 3.05f); // задняя стенка / ось шлюза / перед двери
 
     private enum Phase
     {
@@ -83,8 +83,8 @@ public partial class AirlockTest : Node
     // корпуса y=+1.05) для капсулы r=0.3/h=1.8 даёт полоса центров
     // y ∈ [-0.65, +0.15] — старт обязан быть В ней, иначе капсула едет
     // сквозь потолок и её выталкивает вниз (история п.8.3: y=1.42).
-    private const float ApproachLocalZ = 3.85f;
-    private const float ApproachLocalY = 0f;
+    private const float ApproachLocalZ = 4.35f;
+    private const float ApproachLocalY = 1.6f; // уровень пола шлюза (шлюз на y=0.95)
     // Постоянный накат курьера и игрока на старте (стенд «летящий корабль»,
     // тяга корабля в _PhysicsProcess не ставится — coast, без ускорений).
     private static readonly Vector3 CoastVel = new(0f, 0f, -1.0f);
@@ -95,7 +95,7 @@ public partial class AirlockTest : Node
         var sp = _player!.GetWorld3D()?.DirectSpaceState;
         if (sp == null) return;
         // Диагностика стенда: дамп реальных форм Деков в мир (глобально).
-        foreach (var n in _ship!.GetNode("Decks").FindChildren("*"))
+        foreach (var n in _ship!.GetNode("ShipHull").FindChildren("*"))
         {
             if (n is not CollisionShape3D cs || cs.Shape is not BoxShape3D)
                 continue;
@@ -185,11 +185,12 @@ public partial class AirlockTest : Node
                 if (_player != null && GodotObject.IsInstanceValid(_player))
                 {
                     _ship = _spawner!.FindShipByName("Ship");
-                    _lock = _ship?.GetNodeOrNull<Airlock>("Decks/Airlock");
-                    _floor = _ship?.GetNodeOrNull<StaticBody3D>("Decks/Airlock/Floor");
-                    _deck = _ship?.GetNodeOrNull<StaticBody3D>("Decks/DeckInterior");
+                    _lock = _ship?.GetNodeOrNull<Airlock>("ShipHull/Airlock");
+                    _floor = _ship?.GetNodeOrNull<StaticBody3D>("ShipHull/Airlock/Floor");
+                    _deck = _ship?.GetNodeOrNull<StaticBody3D>("ShipHull/DeckHull");
                     Check("в Ship.tscn есть инстанс Airlock", _lock != null);
                     Check("пол шлюза и палуба курьера найдены", _floor != null && _deck != null);
+                    if (_floor == null || _deck == null) GD.Print($"DBG airlock: ship={_ship} floor={_floor} deck={_deck}");
                     if (_lock == null || _floor == null || _deck == null)
                     {
                         _phase = Phase.Done;
@@ -230,7 +231,10 @@ public partial class AirlockTest : Node
                 // от корабля и в дверь упирается «стеной», а не влетает в неё.
                 _player!.EvaTestSetAssist(false);
                 PlaceAtLocal(new Vector3(0f, ApproachLocalY, ApproachLocalZ));
-                _player!.Velocity = CoastVel;
+                // Общий накат CoastVel + запас на догон: игрок сам летит к
+                // корме (−Z), иначе корабль убегает на 1 м/с и 240-кадровый
+                // бюджет не достает до двери (старт 4.35, грань 2.85).
+                _player!.Velocity = CoastVel + Vector3.Forward * 3f;
                 // Шаг полётной МОДЕЛИ (а не только тела): StepJetpack гонит
                 // скорость из _flight.LinearVelocity (Player.Eva.cs:536), а
                 // присвоение Velocity её не трогает — без синхронизации игрок
@@ -298,7 +302,25 @@ public partial class AirlockTest : Node
                     : plc.Z < _zCut.X ? 0u : InputMask.ThrustB;
                 if (_timeout % 5 == 0)
                     GD.Print($"[PROBE p3 t={_timeout}] z={plc.Z:F2} mask={mask} velz={_player.Velocity.Z:F2} mode={_player.Mode} att={_player.IsAttached} y={plc.Y:F2} inside={_player.HatchTestInside(_lock!)} extOpen={_lock!.ExternalOpen}");
-                if (_timeout == 30 || _timeout == 70) RaysProbe();
+                if (_timeout == 30) RaysProbe();
+                if (_timeout == 60)
+                {
+                    var endE = _lock!.GetNode<Node3D>("EndExt");
+                    var ext = endE.GetChildren();
+                    var dh = _ship!.GetNode<Node3D>("ShipHull/DeckHull");
+                    var wp = _ship!.GetNode<Node3D>("ShipHull/CabinWalls/WallAftPort");
+                    var ws = _ship!.GetNode<Node3D>("ShipHull/CabinWalls/WallAftStarboard");
+                    var wl = _ship!.GetNode<Node3D>("ShipHull/CabinWalls/WallAftLintel");
+                    GD.Print($"[DBG P3] DeckHull g={dh.GlobalPosition} local={dh.Position} | WallAftPort g={wp.GlobalPosition} | WallAftStar g={ws.GlobalPosition} | WallAftLintel g={wl.GlobalPosition}");
+                    GD.Print($"[DBG P3] ship={_ship!.GlobalPosition} player={_player!.GlobalPosition} " +
+                             $"shipBasis={_ship!.GlobalBasis} playerRot={_player!.GlobalBasis.GetEuler()}");
+                    GD.Print($"[DBG P3] EndExt global={endE.GlobalPosition} children=" +
+                             string.Join(",", System.Linq.Enumerable.Select(ext, c => c.GetName())));
+                    foreach (Node c in ext)
+                        if (c is CollisionShape3D cs2)
+                            GD.Print($"[DBG P3] {c.GetName()} shape={cs2.Shape} dis={cs2.Disabled} " +
+                                     $"gpos={cs2.GlobalPosition} parent={c.GetParent()?.GetName()}");
+                }
                 // Оси ГАСЯТ маску (как в реальном пайплайне InputFrame.FromMask):
                 // FlightModel.Step считает тягу по ОСТЯМ (AxisB−AxisF), не по
                 // биту маски. Старый кадр {Mask, AxisF=1} в фазе тормоза
@@ -312,12 +334,15 @@ public partial class AirlockTest : Node
                     AxisF = (mask & InputMask.ThrustF) != 0u ? 1f : 0f,
                     AxisB = (mask & InputMask.ThrustB) != 0u ? 1f : 0f,
                 });
-                // Выход из фазы — только когдаCapsula ЗА створом наружной
-                // двери с запасом (plc.Z <= 2.35, створ 2.65..2.75) и почти
-                // остановилась: иначе цикл п.8.4 закроет дверь ПОВЕРХ игрока
-                // (стенд залипал на z=2.68 — капсула в slab створа, шаг
-                // п.8.5 физически блокирован закрытой дверью).
-                if (_player.HatchTestInside(_lock!) && plc.Z <= _zCut.Z
+                // Выход из фазы — когда Capsula ВНУТРИ шлюза и почти
+                // остановилась: иначе цикл п.8.4 закроет дверь ПОВЕРХ игрока.
+                // Порог plc.Z <= 2.35 был под СТАРУЮ раскладку палуб (torец
+                // DeckHull на z=2.3 — front капсулы упирался в него на 2.65,
+                // и стенд ждал порога 2.35, которого не достигал). Пол
+                // укорочен (z ∈ [−2.3, 1.95]) — torец ушёл из прохода,
+                // капсула доходит до z≈2.65 и встаёт: берём «внутри шлюза
+                // и почти стоит» без z-порога.
+                if (_player.HatchTestInside(_lock!)
                     && Mathf.Abs(_player.Velocity.Z - _ship!.LinearVelocity.Z) < 2.5f)
                 {
                     _player.EvaTestSetInput(null);
@@ -394,10 +419,12 @@ public partial class AirlockTest : Node
                 // за пределы бокса шлюза»: у стены он и стоит, отворив
                 // внутреннюю дверь; дальше его ведёт jetpack-перелёт через
                 // проём (п.8.7 — уже проверенная ветка автовозврата).
+                // Шлюз стоит в кормовом проёме: выход наружу — вдоль +Z тела
+                // ( AxisB: тяга назад по курсу корабля).
                 _player!.EvaTestSetInput(new InputFrame
                 {
                     Mask = InputMask.ThrustF,
-                    AxisF = 1f,
+                    AxisF = 1f, // −Z: из кормового проёма шлюза ВНИУТРИ кабины
                 });
                 if (_timeout % 40 == 0)
                     GD.Print($"[PROBE p5 tr t={_timeout}] pl={_ship!.ToLocal(_player.GlobalPosition)}"
@@ -463,9 +490,9 @@ public partial class AirlockTest : Node
                 }
                 _player.EvaTestSetInput(new InputFrame
                 {
-                    Mask = InputMask.ThrustB,
-                    AxisB = 1f, // +Z мировая = к корме = ОТ палубы ВНУТРЬ
-                                // коробки шлюза (шлюз за кормой, z_local больше)
+                    Mask = InputMask.ThrustF,
+                    AxisF = 1f, // −Z = к носу = ВНУТРЬ коробки шлюза (шлюз у
+                                // кормовой переборки, игрок снаружи за z_local>2.9)
                 });
                 // Возврат считан завершённым, только игрок РЕАЛЬНО внутри
                 // коробки шлюза (та же проверка, что и у машины состояний).
@@ -499,7 +526,7 @@ public partial class AirlockTest : Node
                 // BootsStickOffset)) → y=0.0, ровно середина коробки (габарит
                 // шлюза y -0.95..+1.05). Со скоростью корабля — общий дрейф,
                 // окно больше не «течёт».
-                PlaceAtLocal(new Vector3(0f, 0f, 2.15f));
+                PlaceAtLocal(new Vector3(0f, 1.6f, 2.3f)); // центр коробки шлюза
                 _player!.Velocity = _ship!.LinearVelocity;
                 _player.EvaTestSyncFlightFromBody();
                 GD.Print($"[PROBE p7in] pl={_ship!.ToLocal(_player.GlobalPosition)}"
@@ -514,8 +541,8 @@ public partial class AirlockTest : Node
                 // палубного короба (DeckHull заполняет корпус под шлюзом,
                 // физически луч от ног первым встречает именно его).
                 var body = _player.EvaTestBootsBody();
-                var deckInt = _ship!.GetNodeOrNull<StaticBody3D>("Decks/DeckInterior");
-                var hullDeck = _ship!.GetNodeOrNull<StaticBody3D>("Decks/DeckHull");
+                var deckInt = _ship!.GetNodeOrNull<StaticBody3D>("ShipHull/DeckHull");
+                var hullDeck = _ship!.GetNodeOrNull<StaticBody3D>("ShipHull/DeckHull");
                 // Опора под ногами в коробке шлюза — любая плита палубного
                 // слоя (пол шлюза / DeckInterior / DeckHull): верх палубы и
                 // пол шлюза в один уровень, луч от ног встречает любую.

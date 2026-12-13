@@ -48,6 +48,16 @@ public partial class WorldSpawner : Node3D
         // идентификатором, но пересечение путей ломает отладку (§3.9 п.15).
         SpawnShipAtSpawnPoint(0, "Ship");
         SpawnShipAtSpawnPoint(1, "Ship2");
+        // Сцены-типы каталога: по одному кораблю каждого типа на стартовых
+        // точках. Точки 0 и 1 — курьеры (Ship/Ship2 — на них опираются
+        // NetTest и стенды); типы Hauler и ContainerFreighter получают точки
+        // 2 и 3, если они заданы в мире. Сцена спавна берётся по типу
+        // (SpawnShipFromScene → ShipStatCatalog.ScenePath).
+        foreach (var type in new[] { ShipType.Hauler, ShipType.ContainerFreighter })
+        {
+            string name = type == ShipType.Hauler ? "ShipHauler" : "ShipFreighter";
+            SpawnShipAtSpawnPoint(type == ShipType.Hauler ? 2 : 3, name, type);
+        }
         // Станция (Этап 4, шаг 4.3): спавнится НА СТАРТЕ МИРА, не по кнопке —
         // пир, зашедший в середине сессии, обязан получить её спавн-снимком.
         SpawnStation(StationSpawnPos);
@@ -101,7 +111,8 @@ public partial class WorldSpawner : Node3D
     /// <summary>Заспавнить корабль на стартовой точке с указанным индексом
     /// (`SpawnPoints/Spawn<N>` в Main). Если точки с таким индексом нет — корабль
     /// не спавнится: второй корабль опционален, сцена может дать одну точку.</summary>
-    private void SpawnShipAtSpawnPoint(int index, string nameOverride)
+    private void SpawnShipAtSpawnPoint(int index, string nameOverride,
+                                       ShipType shipType = ShipStatCatalog.DefaultType)
     {
         var marker = WorldRoot?.GetNodeOrNull<Marker3D>($"SpawnPoints/Spawn{index}");
         if (marker == null)
@@ -110,7 +121,7 @@ public partial class WorldSpawner : Node3D
                            $"не найдена — корабль «{nameOverride}» не заспавнен");
             return;
         }
-        SpawnShipFromScene(marker.GlobalPosition, nameOverride);
+        SpawnShipFromScene(marker.GlobalPosition, nameOverride, shipType);
     }
 
     /// <summary>Спавн одного корабля: адрес выдаётся ДО AddChild — иначе первый
@@ -124,10 +135,13 @@ public partial class WorldSpawner : Node3D
     public Ship? SpawnShipFromScene(Vector3? position = null, string? nameOverride = null,
                                     ShipType shipType = ShipStatCatalog.DefaultType)
     {
-        var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        // Сцена — по типу из каталога (ShipStatCatalog.ScenePath): у каждого
+        // типа своя сцена-наследник Ship.tscn со своим примитивным корпусом.
+        string scenePath = ShipStatCatalog.ScenePath(shipType);
+        var scene = GD.Load<PackedScene>(scenePath);
         if (scene == null)
         {
-            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/Ship.tscn");
+            GD.PushError($"WorldSpawner: не удалось загрузить {scenePath}");
             return null;
         }
         var ship = scene.Instantiate<Ship>();

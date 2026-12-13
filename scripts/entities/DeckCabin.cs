@@ -30,7 +30,7 @@ public static class DeckCabin
     {
         center = Vector3.Zero;
         half = Vector3.Zero;
-        var decks = ship.GetNodeOrNull<Node3D>("Decks");
+        var decks = ship.GetNodeOrNull<Node3D>("ShipHull");
         if (decks == null)
             return false;
 
@@ -66,7 +66,7 @@ public static class DeckCabin
     /// <summary>Сброс кэса (вызывается после перестройки палубы).</summary>
     public static void Invalidate(Ship ship)
     {
-        var decks = ship.GetNodeOrNull<Node3D>("Decks");
+        var decks = ship.GetNodeOrNull<Node3D>("ShipHull");
         if (decks == null)
             return;
         decks.RemoveMeta("DeckAABBMin");

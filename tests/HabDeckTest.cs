@@ -178,7 +178,7 @@ public partial class HabDeckTest : Node
         // напрямую с курсором) сажаем на реальную палубу корабля — DeckHull
         // (верх y = ship.y + 0.5; у Ship.tscn корабль стоит y=-0.251).
         _player.EvaTestSetMode(EvaMode.Jetpack);
-        var deckHull = _ship.GetNode<StaticBody3D>("Decks/DeckHull");
+        var deckHull = _ship.GetNode<StaticBody3D>("ShipHull/DeckHull");
         _player.EvaTestSetSuit(SuitState.Fresh());
         _player.EvaTestStickTo(deckHull, deckHull.GlobalPosition + Vector3.Up, Vector3.Up);
         Node3D? body = _player.EvaTestBootsBody();
@@ -287,7 +287,7 @@ public partial class HabDeckTest : Node
 
     private bool Clip6_HatchCycle()
     {
-        var hatch = _ship.GetNodeOrNull<Airlock>("Decks/Airlock");
+        var hatch = _ship.GetNodeOrNull<Airlock>("ShipHull/Airlock");
         if (hatch == null)
         {
             Check("п.4.0: в Ship.tscn есть инстанс Airlock", false);
@@ -331,10 +331,11 @@ public partial class HabDeckTest : Node
                     _player.EvaTestSetMode(EvaMode.Jetpack);
                     _player.Velocity = Vector3.Zero;
                     _player.Rotation = Vector3.Zero;
-                    // Метрика B4: пол шлюза y=-0.95, inside-бокс Airlock —
-                    // local y 0..2.2 (Player.Hatch.cs): центр капсулы в
-                    // ship-local y=0.6 → airlock-local 1.55 ∈ боксу.
-                    _player.GlobalPosition = _ship.ToGlobal(new Vector3(0f, 0.6f, 2.15f));
+                    // Метрика B4: пол корабля y=1.0 (DeckHull), шлюз за кормой
+                    // z=2.3, inside-бокс Airlock — local y -0.2..2.2
+                    // (Player.Hatch.cs): центр капсулы в ship-local y=1.6 →
+                    // airlock-local 0.65 ∈ боксу.
+                    _player.GlobalPosition = _ship.ToGlobal(new Vector3(0f, 1.6f, 2.15f));
                     _c6Frames++;
                     return false;
                 }
@@ -352,18 +353,16 @@ public partial class HabDeckTest : Node
                 Sync();
                 Check("п.4.3: цикл: наружная закрыта, внутренняя открыта",
                       !hatch.ExternalOpen && hatch.InternalOpen);
-                var deck = _ship.GetNodeOrNull<StaticBody3D>("Decks/Airlock/Floor");
-                var hullDeck = _ship.GetNodeOrNull<StaticBody3D>("Decks/DeckHull");
-                var deckInt = _ship.GetNodeOrNull<StaticBody3D>("Decks/DeckInterior");
-                // Пол шлюза в один уровень с палубой (верх DeckInterior y=-0.40
-                // local = верх пола шлюза): луч от ног встречает любую плиту
-                // слоя палубы — Floor, DeckInterior или DeckHull. Любая значит
-                // «ногами к палубе», нормаль +Y проверяется дальше.
+                var deck = _ship.GetNodeOrNull<StaticBody3D>("ShipHull/Airlock/Floor");
+                var hullDeck = _ship.GetNodeOrNull<StaticBody3D>("ShipHull/DeckHull");
+                // Пол шлюза в один уровень с палубой (верх DeckHull y=1.0 =
+                // верх пола шлюза): луч от ног встречает любую плиту палубы —
+                // Floor шлюза или DeckHull. Любая значит «ногами к палубе»,
+                // нормаль +Y проверяется дальше.
                 Check("п.4.4: цикл: игрок в ботинках, сцеплен с полом шлюза",
                       _player.Mode == EvaMode.Boots
                       && (_player.EvaTestBootsBody() == deck
-                          || _player.EvaTestBootsBody() == hullDeck
-                          || _player.EvaTestBootsBody() == deckInt));
+                          || _player.EvaTestBootsBody() == hullDeck));
                 GD.Print($"[PROBE habdeck4.4] body={_player.EvaTestBootsBody()?.GetName()} mode={_player.Mode}");
                 // Нормаль пола указывает от поверхности (как в Stage7: floorN=(0,1,0)).
                 Check("п.4.5: цикл: пол шлюза дал нормаль +Y (ноги к палубе)",
@@ -394,7 +393,7 @@ public partial class HabDeckTest : Node
     {
         if (++_c6Frames > 1200)
         {
-            Check($"п.4: Clip6 таймаут на шаге {_c6Step} (hatch ext={_ship.GetNodeOrNull<Airlock>("Decks/Airlock")?.ExternalOpen} int={_ship.GetNodeOrNull<Airlock>("Decks/Airlock")?.InternalOpen} mode={_player.Mode} pos={BodyPos})", false);
+            Check($"п.4: Clip6 таймаут на шаге {_c6Step} (hatch ext={_ship.GetNodeOrNull<Airlock>("ShipHull/Airlock")?.ExternalOpen} int={_ship.GetNodeOrNull<Airlock>("ShipHull/Airlock")?.InternalOpen} mode={_player.Mode} pos={BodyPos})", false);
             _c6Step = 6;
         }
     }

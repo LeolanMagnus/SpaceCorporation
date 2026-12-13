@@ -66,8 +66,11 @@ public partial class WorldSpawner : Node3D
         _spawner = GetNodeOrNull<MultiplayerSpawner>("Spawner");
         if (_spawner != null)
         {
-            // Спавнер повторяет узлы у всех пиров; пути — res://, а не пути дерева.
-            _spawner.AddSpawnableScene("res://scenes/Ship.tscn");
+            // Спавнер повторяет узлы у всех пиров; пути — res://, а не пути
+            // дерева. Сцены кораблей — по типу из каталога (Ship.tscn и его
+            // наследники ShipHauler.tscn / ShipContainerFreighter.tscn).
+            foreach (string shipScene in ShipStatCatalog.ScenePaths())
+                _spawner.AddSpawnableScene(shipScene);
             _spawner.AddSpawnableScene("res://scenes/Player.tscn");
             // Учебная мишень (этап 3 §3.2): спавнит ТОЛЬКО сервер (кнопка Spawn
             // Target гейтится IsServer), спавнер повторяет её у всех пиров;

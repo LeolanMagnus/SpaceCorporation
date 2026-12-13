@@ -38,9 +38,11 @@ public partial class Stage5Test
         _dockPos = _station.LandingPad != null
             ? _station.LandingPad.DeckSurfaceGlobal
             : _station.DockPointGlobal;
-        // Корпус «на палубе»: центр корпуса на высоте палубы + половина высоты —
-        // ровно как Docked его оставила (внутри цилиндра r=60 станции).
-        _shipA.GlobalPosition = _dockPos + new Vector3(0, _shipA.HullHeightForTest(), 0);
+        // Корпус «на палубе»: центр = середина палубы + ПОЛУвысота — ровно
+        // DockContactPose, к которой ведёт пружина в Docked. Полная высота
+        // (HullHeightForTest) ставила корабль на пол-высоты выше реального
+        // контакта, и «выталкивание» U1 меряло падение, а не подъём.
+        _shipA.GlobalPosition = _dockPos + new Vector3(0, _shipA.HullHeightForTest() * 0.5f, 0);
         _shipA.TestSetVelocity(Vector3.Zero);
         return true;
     }

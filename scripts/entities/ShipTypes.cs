@@ -273,10 +273,16 @@ public static class ShipStatCatalog
             // Типоразмер для посадки (П1): средний — M.
             sizeClass: ShipSizeClass.M,
             gearDrop: 0.5f,
-            // F2.3: кабина в носовой части корпуса (габарит палубы относительно
-            // центра корпуса). Ходовая рубка — одна палуба.
+            // F2.3: живая каюта — кормовой отсек (hab Z = длина каюты,
+            // Ship.Decks.cs прижимает её к корме, шлюз в кормовой стенке);
+            // носовой отсек — трюм (GenHoldFloor), там же кресло пилота.
+            // Ходовая рубка — одна палуба.
             habitableVolume: new Vector3(3.0f, 2.0f, 2.4f),
-            decksCount: 1),
+            decksCount: 1,
+            // D2/D3: кресло в носовом отсеке (над полом трюма: пол =
+            // −hull.Y/2 + 0.2), ствол — в носовом срезе.
+            seatPoint: new Vector3(0f, -0.85f, -3.0f),
+            weaponPoint: new Vector3(0f, -0.35f, -4.1f)),
 
         new ShipTypeSpec(
             ShipType.ContainerFreighter, "Container Freighter (контейнеровоз)",
@@ -323,11 +329,17 @@ public static class ShipStatCatalog
             // Типоразмер для посадки (П1): «чуть больше среднего» — L.
             sizeClass: ShipSizeClass.L,
             gearDrop: 0.7f,
-            // F2.3: жилая рубка у носа (под палубой контейнеров нет —
-            // аксессуары-контейнеры сидят выше крыши рубки лишь визуально,
-            // коллизия корпуса одна коробка).
+            // F2.3: живая каюта — кормовой отсек (hab Z = длина каюты,
+            // Ship.Decks.cs прижимает её к корме, шлюз в кормовой стенке);
+            // носовой отсек — трюм (GenHoldFloor), там же кресло пилота.
+            // Контейнеры/рубка силуэта сидят над каюте лишь визуально:
+            // коллизия корпуса — одна коробка.
             habitableVolume: new Vector3(4.0f, 2.8f, 3.0f),
-            decksCount: 1),
+            decksCount: 1,
+            // D2/D3: кресло в носовом отсеке (над полом трюма: пол =
+            // −hull.Y/2 + 0.2), ствол — в носовом срезе.
+            seatPoint: new Vector3(0f, -1.0f, -5.6f),
+            weaponPoint: new Vector3(0f, -0.6f, -7.1f)),
     };
 
     /// <summary>Запись каталога по типу. Неизвестный байт (чужой билд) → молча
@@ -345,4 +357,30 @@ public static class ShipStatCatalog
         System.Enum.IsDefined(typeof(ShipType), value)
             ? Find((ShipType)value)
             : Specs[(int)DefaultType];
+
+    /// <summary>Путь сцены корабля данного типа (res://, без .tscn): у каждого
+    /// типа своя сцена-наследник scenes/Ship.tscn (ShipHauler.tscn,
+    /// ShipContainerFreighter.tscn). Источник пути для спавна (WorldSpawner) и
+    /// для MultiplayerSpawner — чтобы пир получил ту же сцену, что и авторитет.
+    /// Новый тип = новая запись здесь (+ сцена в scenes/).</summary>
+    public static string ScenePath(ShipType type) => type switch
+    {
+        ShipType.Hauler => "res://scenes/ShipHauler.tscn",
+        ShipType.ContainerFreighter => "res://scenes/ShipContainerFreighter.tscn",
+        _ => "res://scenes/Ship.tscn",
+    };
+
+    /// <summary>Все сцены-типы каталога (для AddSpawnableScene): уникальные
+    /// пути в порядке каталога.</summary>
+    public static string[] ScenePaths()
+    {
+        var seen = new System.Collections.Generic.List<string>();
+        foreach (var s in Specs)
+        {
+            string p = ScenePath(s.Type);
+            if (!seen.Contains(p))
+                seen.Add(p);
+        }
+        return seen.ToArray();
+    }
 }

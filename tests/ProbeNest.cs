@@ -27,7 +27,7 @@ public partial class ProbeNest : Node3D
     {
         _ship = GetNode<Ship>("Ship");
         _player = GetNode<Player>("Player");
-        _seat = _ship.GetNode<AttachPoint>("AttachPoints/Seat");
+        _seat = _ship.GetNode<AttachPoint>("ShipHull/AttachPoints/Seat");
         _stand = GetNode<AttachPoint>("TestStand/StandPoint");
     }
 
