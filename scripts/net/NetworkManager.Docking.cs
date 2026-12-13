@@ -83,6 +83,17 @@ public partial class NetworkManager : Node
         _dockRequests[shipNetId] = (e.PeerId, e.StationNetId, phase);
         ship.Net.DockStateValue = (byte)phase;
         ship.Net.DockStationNetId = phase == DockState.None ? 0 : e.StationNetId;
+        // Баг «индикаторы не включаются» (П2): окно «посадки» для HUD теперь
+        // фазовое (TickAlignCapture включает зону при Approved/Capturing).
+        // Здесь — симметричное выключение: фаза ушла из Capturing (Latched/
+        // Docked/None/отмена) — индикаторы гаснут.
+        // Выключение при уходе из фазы — только на самом пилоте: TickAlignCapture
+        // каждого кадра включает зону у авторитетного пилота, и выключение здесь
+        // давало бы «мигание» (off в кадре — on в следущем). Остальные пилоты
+        // (клиенты) гасят индикаторы своим TickDockPhases/SetDockPhase.
+        if (phase != DockState.Approved && phase != DockState.Capturing
+            && ship.IsLocalPilot)
+            ship.NotifyLandingZoneExited(st.GetParent() as Station is Station sn ? sn.LandingPad : null);
         if (st.GetParent() is Station stationNode)
             stationNode.SetDockStateServerOnly(phase, shipNetId);
         else

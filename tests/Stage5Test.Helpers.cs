@@ -494,7 +494,37 @@ public partial class Stage5Test
         {
             Check(pad.LandingPointGlobal == _station.DockPointGlobal,
                   "п.18b: DockPointGlobal станции = точка зависания площадки");
+            // Страховка от бага «индикаторы не появляются в зоне»: overlap Area3D
+            // требует (маска зоны & слой тела) != 0. Дефолтная маска (Ship=1) не
+            // видела корабль на слое Station(2) — шов TestEnter*ForTest этот баг
+            // обходил, поэтому маска проверяется явно.
+            var zone = pad.GetNodeOrNull<Area3D>("LandingZone");
+            Check(zone != null && (zone.CollisionMask & (uint)CollisionLayers.Station) != 0,
+                  "п.18b: маска LandingZone видит корабль (CollisionLayers.Station)");
+            // Флаг «посадка» ведётся LandingPad._Process по геометрии (в Main-
+            // сцене Area3D BodyEntered не срабатывал — тот же баг, что и
+            // с индикаторами). Проверяем обход группы: вне зоны — OFF, у точки
+            // зависания — ON (детерминированно, без ожидания шагов).
+            // Уточнение: предыдущие проверки (п.18) поставили сделку через
+            // RequestDock у точки зависания — StartDock там же снимает и
+            // флаг зоны, поэтому начинаем с заведомо OFF-состояния.
+            _shipA.GlobalPosition = pad.LandingPointGlobal + new Vector3(40, 0, 0);
+            // Сброс дедуп-таймера и синхронный обход: предыдущие проверки
+            // (п.10–п.12, п.18) двигали корабль через зону, а обход LandingPad
+            // живёт на своём таймере 0.5 с — без сброса флаг мог остаться
+            // включённым от прежнего пролёта (плавающий FAIL).
+            pad.Set("ZoneScan", 0.0);
+            pad.Call("UpdateShipZoneFlags", 0.6);
             Check(!_shipA.IsInLandingZone, "п.18b: вне зоны флаг «посадка» выключен");
+            _shipA.GlobalPosition = pad.LandingPointGlobal;
+            pad.Set("ZoneScan", 0.0); // сброс дедуп-таймера для детерминизма
+            pad.Call("UpdateShipZoneFlags", 0.6);
+            Check(_shipA.IsInLandingZone && ReferenceEquals(_shipA.CurrentLandingPad, pad),
+                  "п.18b: у точки зависания геометрия ставит флаг «посадка» ON");
+            _shipA.GlobalPosition = pad.LandingPointGlobal + new Vector3(40, 0, 0);
+            pad.Call("UpdateShipZoneFlags", 0.6);
+            Check(!_shipA.IsInLandingZone && _shipA.CurrentLandingPad == null,
+                  "п.18b: уход из зоны -> флаг «посадка» OFF");
             _shipA.TestEnterLandingZoneForTest(pad);
             Check(_shipA.IsInLandingZone && ReferenceEquals(_shipA.CurrentLandingPad, pad),
                   "п.18b: вход в зону площадки -> флаг «посадка» ON");

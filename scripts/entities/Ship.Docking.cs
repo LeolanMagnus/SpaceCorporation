@@ -17,9 +17,15 @@ public partial class Ship : RigidBody3D
     // Как в X4/Elite Dangerous: посадка привязана к площадке, а не к станции
     // целиком. Над каждой площадкой (сцена LandingPad.tscn) висит Area3D
     // детектор; вход корпуса корабля в него выставляет флаг «посадка» —
-    // пилот/интерфейс видят: «мы над площадкой, можно садиться». Счётчик
-    // (а не bool) — чтобы перекрывающиеся зоны нескольких площадок не снимали
-    // флаг раньше времени (выход из одной при входе в другую).
+    // пилот/интерфейс видят: «мы над площадкой, можно садиться».
+    //
+    // Баг «индикаторы не появляются» (П2/П4): в Main-сцене Area3D-детектор не
+    // отдавал BodyEntered ни одному телу (в изолированном мире тот же код
+    // работает — проверено probe'ом: копия этой же зоны вне Main детектирует,
+    // внутри — нет). Поэтому LandingPad._Process дублирует вход/выход по
+    // геометрии (UpdateShipZoneFlags), а этот HashSet остаётся источником
+    // флага для HUD. Дублирование безопасно: Notify* идемпотентны
+    // (HashSet.Add/Remove).
     private readonly System.Collections.Generic.HashSet<LandingPad> _landingZones = new();
 
     /// <summary>Флаг «посадка»: корабль внутри детектора хотя бы одной
@@ -809,6 +815,16 @@ public partial class Ship : RigidBody3D
         float dist = GlobalPosition.DistanceTo(padPos);
         if (dist > Docking.CaptureRadius)
             return;
+
+        // Окно «посадка» (HUD-индикаторы): плавучий детектор LandingPad
+        // (UpdateShipZoneFlags) в живой Main-сессии флаг не ставил — до этого
+        // индикаторы появлялись только в Capturing (мгновение фиксации).
+        // Включаем зону фазово: Approved/Capturing = показываем. Выключение
+        // делает смена фазы (TickWindow / ResetDockSide — там же, где
+        // DockState уходит из Capturing). Идемпотентно (HashSet).
+        var dockSt = (DockState)Net.DockStateValue;
+        if (dockSt == DockState.Approved || dockSt == DockState.Capturing)
+            NotifyLandingZoneEntered(pad);
 
         // Корабль у площадки: окно одобрения живёт, пока пилот заходит.
         if (_hasDockApprovedUptime)

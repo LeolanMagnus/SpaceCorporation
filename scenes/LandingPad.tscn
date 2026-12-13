@@ -96,6 +96,12 @@ mesh = SubResource("SphereMesh_beacon")
 [node name="LandingZone" type="Area3D" parent="." unique_id=510797598]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
 collision_layer = 16
+; overlap-детекция Area3D требует (маска зоны & слой тела) != 0: корабль —
+; слой Station(2, как Pad в Station.tscn), дефолтная маска (1 = Ship) его не
+; видела → BodyEntered не приходил → индикаторы HUD не появлялись. Проверено
+; probe'ом в Godot 4.7. Маску не ширим на Ship(1): игрок в EVA на слое 4 —
+; флаг «посадка» у него был бы ложным, и захват срабатывал бы на нём.
+collision_mask = 2
 
 [node name="Shape" type="CollisionShape3D" parent="LandingZone" unique_id=164240041]
 shape = SubResource("BoxShape3D_zone")

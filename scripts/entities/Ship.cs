@@ -561,6 +561,12 @@ public partial class Ship : RigidBody3D
 
     public override void _Ready()
     {
+        // «Посадка» (IsInLandingZone) ведётся LandingPad._Process по геометрии,
+        // а не Area3D-детектором: в Main-сцене BodyEntered не приходил ни от
+        // какого тела (в изолированном мире тот же код работает) — флаг
+        // оставался false и индикаторы HUD не появлялись. Группируем корабль,
+        // чтобы площадки нашли его по дереву на своём пиру.
+        AddToGroup("ship");
         GravityScale = 0f;
         LinearDamp = 0f;
         AngularDamp = 1.5f;

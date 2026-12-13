@@ -489,10 +489,12 @@ public partial class HudLayer : CanvasLayer
     }
 
     /// <summary>Голографическая схема выравнивания (П6): показываем, когда
-    /// локальный пилот ведёт корабль с одобренной посадкой (фаза Approved) и
-    /// этот корабль находится в зоне детектора посадочной площадки цели.
-    /// Ошибки считаем чистой функцией Docking.ComputeAlignError — той же, что
-    /// на авторитете запускает «фиксацию» и захват (TickAlignCapture).</summary>
+    /// локальный пилот ведёт корабль с разрешённой посадкой (фаза Approved или
+    /// уже Capturing) и корабль у площадки цели. Диапазон, а не «ровно
+    /// Approved»: у площадки авто-захват (TickAlignCapture) снимает Approved
+    /// мгновенно, как только выравнивание в допуске — гейт «== Approved»
+    /// показывал схему лишь мгновение до захвата (баг «индикаторов нет»);
+    /// стрелка (UpdateDockArrow) уже использует тот же диапазон.</summary>
     private void UpdateAlignOverlay()
     {
         var nm = NetworkManager.Instance;
@@ -500,7 +502,8 @@ public partial class HudLayer : CanvasLayer
         bool show = false;
         if (nm != null && ship?.Net != null && _alignOverlay != null
             && ship.IsLocalPilot && ship.IsInLandingZone
-            && (DockState)ship.Net.DockStateValue == DockState.Approved
+            && (DockState)ship.Net.DockStateValue >= DockState.Approved
+            && (DockState)ship.Net.DockStateValue < DockState.Latched
             && ship.Net.DockStationNetId != 0)
         {
             var station = nm.FindStationNode(ship.Net.DockStationNetId);

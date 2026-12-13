@@ -85,6 +85,16 @@ public partial class LandingPad : Node3D
                          "никому не придёт (сцена неполная).");
         }
 
+        // Баг «индикаторы не появляются» (П2/П4): Area3D-детектор в Main-сцене
+        // не отдавал BodyEntered ни одному телу (тот же код в изолированном
+        // мире работает; Station.tscn/LandingPad.tscn не при чём — проверено
+        // probe'ом: копия этой же зоны вне Main детектирует, внутри — нет).
+        // Поэтому флаг «посадка» больше НЕ зависит от Area: LandingPad сам
+        // обходит группу "ship" в _Process и ставит флаг по геометрии зоны
+        // (UpdateShipZoneFlags). Area3D остаётся в сцене для визуализации
+        // (HabZoneViz-подобный отладочный куб) и отладки, но не как источник
+        // флага.
+
         // Владелец площадки — ближайший предок-станция (для «огней» по
         // DockApproved). Площадка без станции-владельца (например, на земле/
         // груде) — легальна: детектор работает, маяк просто не загорается.
@@ -132,6 +142,74 @@ public partial class LandingPad : Node3D
         // условия горения, что у маяка.
         if (_cornerLights != null && _cornerLights.Visible != on)
             _cornerLights.Visible = on;
+
+        // Флаг «посадка» по геометрии, а не по Area3D: в Main-сцене BodyEntered
+        // детектора не приходил ни от какого тела (тот же код в изолированном
+        // мире работает) — флаг оставался false и индикаторы HUD не появлялись.
+        UpdateShipZoneFlags(delta);
+    }
+
+    // ─── «взгляд» маяка: дедуп-таймер обхода кораблей ───────────────────────
+
+    /// <summary>Дедуп-таймер UpdateShipZoneFlags (сек): зона «зачеканена»
+    /// на 0.5 с. Тестовый шов — сброс для детерминизма.</summary>
+    [Export] public double ZoneScan { get => _zoneScan; set => _zoneScan = value; }
+
+    /// <summary>Корабль в «зоне посадки» этой площадки: горизонтально в пределах
+    /// 6 м от оси точки зависания и не ниже её. Считается на каждом пире по
+    /// мировой позиции корабля — без Area3D и без репликации.</summary>
+    public bool IsShipInZone(Ship ship)
+    {
+        // Коридор 9 м (±4.5): точка зависания висит в 6.55 м над палубой, и
+        // корабль на подлёде/на пружине проходит по вертикали через эту
+        // отметку — узкий «пирог» детектора выдёргивал бы флаг во время
+        // посадки (индикаторы мигали бы). По горизонтали — граница BoxShape
+        // детектора (6 м), сверху — 8 м над точкой зависания.
+        Vector3 d = ship.GlobalPosition - LandingPointGlobal;
+        return Mathf.Abs(d.X) <= 6f
+            && Mathf.Abs(d.Z) <= 6f
+            && d.Y >= -0.5f && d.Y <= 8f;
+    }
+
+    /// <summary>Синхронизирует флаг «посадка» у кораблей группы "ship":
+    /// вход/выход через те же Notify*, что и Area-детектор (отладка/швы тестов
+    /// остаются валидными). Зона «зачеканена» на 0.5 с: за это время шов
+    /// TestEnterLandingZoneForTest не будет затёрт, и короткий пролёт сквозь
+    /// зону тоже не потеряется (кадры 60 Гц дают ~30 срабатываний).</summary>
+    private double _zoneScan;
+    private readonly System.Collections.Generic.Dictionary<Ship, bool> _zoneState = new();
+
+    private void UpdateShipZoneFlags(double dt)
+    {
+        var tree = GetTree();
+        if (tree == null)
+            return;
+        _zoneScan += dt;
+        if (_zoneScan < 0.5)
+            return;
+        _zoneScan = 0;
+        foreach (Node n in tree.GetNodesInGroup("ship"))
+        {
+            if (n is not Ship ship || !GodotObject.IsInstanceValid(ship))
+                continue;
+            bool inside = _zoneState.TryGetValue(ship, out bool prev) ? prev : false;
+            if (inside)
+            {
+                // уже в зоне — выходим, только если геометрия покинула зону
+                if (!IsShipInZone(ship))
+                {
+                    _zoneState[ship] = false;
+                    ship.NotifyLandingZoneExited(this);
+                }
+            }
+            else if (IsShipInZone(ship) || ship.IsInLandingZone)
+            {
+                // геометрия вошла — ИЛИ шов теста уже включил флаг: держим
+                _zoneState[ship] = true;
+                if (!ship.IsInLandingZone)
+                    ship.NotifyLandingZoneEntered(this);
+            }
+        }
     }
 
     /// <summary>Есть ли у станции-владельца корабль в финальной фазе стыковки
