@@ -250,8 +250,10 @@ public partial class Player
     /// <summary>После `Detach`: игрок свободен ⇒ джетпак (B1: выбор режима у
     /// игрока, но «сесть в кресло» и «выйти из него» — разные команды; выход
     /// всегда оставляет самый свободный режим, чтобы игрок не залип в ботинках
-    /// без поверхности).</summary>
-    private void OnDetachedEvaMode()
+    /// без поверхности).
+    /// `fromPoint` — точка, от которой отстёгнулись: `Detach()` обнуляет
+    /// `AttachedTo` ДО вызова этого хука, по дереву корабль уже не найти.</summary>
+    private void OnDetachedEvaMode(AttachPoint? fromPoint = null)
     {
         // HABDECK Шаг 0: Detach — вне зависимости от `_isLocal`: у чужих
         // игроков (сервер) клипы-исключения тоже обязаны сниматься.
@@ -261,6 +263,16 @@ public partial class Player
         _mode = EvaMode.Jetpack;
         _justSeatedPanel = null; // панель «своего» кресла больше не своя
         DeactivateBoots(keepPosition: true);
+        // Баг-фикс: отстёгивание от кресла НА ЖИЛОЙ ПАЛУБЕ корабля — это не
+        // выход в открытый космос, включаем магнитные ботинки (при неудаче
+        // лучей — прежнее поведение, джетпак). Отложено на следующий физический
+        // кадр: Detach() только что сделал Reparent в корень, новое тело ещё не
+        // в физворлде, и лучи ActivateBoots палубы в этом кадре не находят.
+        Ship? detachedFrom = fromPoint != null && GodotObject.IsInstanceValid(fromPoint)
+            ? FindShipAncestor(fromPoint) : null;
+        if (detachedFrom != null && _isLocal
+            && DeckCabin.IsInside(detachedFrom, detachedFrom.ToLocal(GlobalPosition)))
+            TryActivateBootsAfterDetach();
         EnsureEvaInput();
         // EVA по умолчанию — камера от первого лица: риг на глазах, капсула
         // скрыта.
@@ -487,6 +499,22 @@ public partial class Player
         ApplyBootsMouseCapture();
         ApplyBootsCameraTransform();
         return true;
+    }
+
+    /// <summary>Отложенная активация ботинок после отстёжки от кресла
+    /// (OnDetachedEvaMode): Reparent Detach() выводит тело из физворлда на
+    /// этот кадр, лучи ActivateBoots сработают только со следующего.
+    /// Guard'ы: игрок мог за кадр снова пристнуться/сесть в панель.</summary>
+    private void TryActivateBootsAfterDetach()
+    {
+        CallDeferred(MethodName.TryActivateBootsDeferred);
+    }
+
+    private void TryActivateBootsDeferred()
+    {
+        if (!IsInsideTree() || _mode != EvaMode.Jetpack)
+            return;
+        TryActivateBoots();
     }
 
     /// <summary>L: налобный фонарь (расход 12 %/мин считает SuitModel).

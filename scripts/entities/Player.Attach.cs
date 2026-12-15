@@ -92,6 +92,10 @@ public partial class Player : CharacterBody3D
         if (!IsAttached)
             return;
 
+        // Точка отстёжки передаётся хуку: OnDetachedEvaMode по ней находит
+        // корабль-носитель (AttachedTo уже обнулён) и включает ботинки на
+        // жилой палубе.
+        AttachPoint? fromPoint = AttachedTo;
         AttachedTo = null;
         Reparent(_worldRoot, keepGlobalTransform: true);
         Velocity = Vector3.Zero;
@@ -101,7 +105,7 @@ public partial class Player : CharacterBody3D
         // обратно, позиция тела в модель инерции. Порядок важен: AttachTo зовёт
         // Detach() перед новым креплением, и завершающий OnAttachedEvaMode()
         // перекроет режим — залипнуть в джетпаке, сидя в кресле, нельзя.
-        OnDetachedEvaMode();
+        OnDetachedEvaMode(fromPoint);
     }
 
     /// <summary>
