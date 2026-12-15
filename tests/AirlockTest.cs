@@ -21,7 +21,8 @@ namespace SpaceCorporation.Tests;
 ///   шлюза, то к палубе.
 ///
 /// Проверки:
-///   п.8.1: старт снаружи за кормой — шлюз герметичен, hover «наружную»;
+///   п.8.1: старт снаружи за кормой — шлюз герметичен (F у него с кормовой
+///          стороны ведёт к наружной двери; с кабины — к внутренней);
 ///   п.8.2: F открыла наружную (внутренняя закрыта);
 ///   п.8.3: джетпак-перелёт ВНУТРЬ шлюза на летящем корабле (без телепорта);
 ///   п.8.4: F → цикл: наружная закрыта, внутренняя открыта, ботинки на ПОЛУ
@@ -50,6 +51,13 @@ public partial class AirlockTest : Node
     private Ship? _ship;
     private Airlock? _lock;
     private StaticBody3D? _floor;   // Decks/Airlock/Floor
+
+    // Панельная фаза: кнопки ExternalPanel/Button1 и InternalPanel/Button1
+    // (внешние координаты вычисляются из transform шлюза, не дублируются).
+    private PanelButton _extBtn = null!;
+    private PanelButton _intBtn = null!;
+    private Vector3 _extPos, _intPos;
+    private int _pbTick;
     private StaticBody3D? _deck;    // ShipHull/DeckHull
     private BoxShape3D? _hullShape; // форма корпуса (для замера локального z)
                 // Внутренняя грань палубы DeckHull (пол) — z_local=2.3: лёт
@@ -64,6 +72,7 @@ public partial class AirlockTest : Node
     private enum Phase
     {
         WaitSpawn, StartServer, FindPlayer,
+        PBSetup, PBCheck, PBInside, PBReverse, PBWaitInt, PBWaitExtToggle,
         P1Setup, P1Check,
         P2OpenExt,
         P3FlyIn, P3Check,
@@ -205,7 +214,11 @@ public partial class AirlockTest : Node
                         _player.EvaTestDetachOrSeat();
                     Check("п.8.0: живой игрок отстёгнут от стартового кресла",
                           !_player.IsAttached && _player.Mode == EvaMode.Jetpack);
-                    _phase = Phase.P1Setup;
+                    // Кнопочная ветка (панели InteractPanel): проверяется до
+                    // полётной фазы п.8 — стоя на месте, на корабле.
+                    _extBtn = _lock!.GetNodeOrNull<PanelButton>("ExternalPanel/Button1")!;
+                    _intBtn = _lock!.GetNodeOrNull<PanelButton>("InternalPanel/Button1")!;
+                    _phase = Phase.PBSetup;
                 }
                 else if (_timeout > 150)
                 {
@@ -213,6 +226,125 @@ public partial class AirlockTest : Node
                     _phase = Phase.Done;
                 }
                 break;
+            }
+
+            // ── Кнопочная ветка: hover на кнопки → F → двери/отказ ────────
+            case Phase.PBSetup:
+            {
+                // Внешние координаты кнопок — из transform шлюза.
+                _extPos = _lock!.ToGlobal(new Vector3(0.45f, 1.1f, 0.62f));
+                _intPos = _lock!.ToGlobal(new Vector3(0.45f, 1.1f, -0.49f));
+                // Игрок на палубе курьера снаружи шлюза (+Z от двери).
+                _player!.GlobalPosition = _lock!.ToGlobal(new Vector3(0f, 0.55f, 1.4f));
+                _player.EvaTestSyncFlightFromBody();
+                _pbTick = 0;
+                Check("PB: кнопки панелей найдены", _extBtn != null && _intBtn != null);
+                _phase = Phase.PBCheck;
+                break;
+            }
+            case Phase.PBCheck:
+            {
+                if (++_pbTick < 3)
+                    return; // ждём перерасчёт hover по новой позе
+                Vector3 eye = _player!.GlobalPosition + Vector3.Up * 0.55f;
+                var h = _player.EvaTestHoverAt(eye, (_extPos - eye).Normalized());
+                if (h is not { Button: not null } hv)
+                {
+                    Check("PB1: hover на внешней кнопке с расстояния", false);
+                    GD.Print($"[PROBE PB] eye={eye} ext={_extPos} hover=null");
+                    // Диагностика: что реально встречает луч EVA.
+                    var sp = _player.GetWorld3D()?.DirectSpaceState;
+                    if (sp != null)
+                    {
+                        var q = Godot.PhysicsRayQueryParameters3D.Create(eye, _extPos);
+                        q.CollideWithAreas = true;
+                        q.CollisionMask = CollisionLayers.EvaRayMask;
+                        Godot.Collections.Dictionary res = sp.IntersectRay(q);
+                        GD.Print($"[PROBE PB] rays={res.Count}");
+                        if (res.Count > 0)
+                        {
+                            var col = res["collider"].As<GodotObject>();
+                            GD.Print($"[PROBE PB] hit: {col?.GetType().Name}"
+                                + $" @ {res["position"].AsVector3()}");
+                        }
+                    }
+                    _phase = Phase.PBReverse;
+                    break;
+                }
+                Check("PB1: hover на внешней кнопке с расстояния", true);
+                Check("PB1b: это именно внешняя кнопка", ReferenceEquals(hv.Button, _extBtn));
+                
+                bool pressed = _player.EvaTestActivateHover(hv);
+                Check("PB1d: F по кнопке исполнено", pressed);
+                _pbTick = 0;
+                _phase = Phase.PBInside;
+                break;
+            }
+            case Phase.PBInside:
+            {
+                // ext-кнопка «Открыть наружный люк» снаружи при ЗАКРЫТОМ
+                // ext: наружная остаётся закрыта (путь в шлюз — внутренняя
+                // дверь), поэтому правило открывает ВНУТРЕННЮЮ (интерлок).
+                if (!_lock!.InternalOpen)
+                {
+                    if (++_pbTick > 200)
+                        Check("PB2: F по ext-кнопке при закрытом ext открыла внутреннюю (путь в шлюз)", false);
+                    return;
+                }
+                Check("PB2: F по ext-кнопке при закрытом ext открыла внутреннюю (путь в шлюз)", true);
+                Check("PB2b: наружная при этом закрыта (интерлок)", !_lock!.ExternalOpen);
+                _phase = Phase.PBReverse;
+                break;
+            }
+            case Phase.PBReverse:
+            {
+                // PB2 открыла ВНУТРЕННЮЮ дверь (int открыта) → F по ext-кнопке
+                // закрывает ЕЁ дверь (toggle): ext-кнопка при открытой ext...
+                // точнее — целевая ext закрыта, а int открыта: нажатие ext
+                // закрывает внутреннюю (единственная открытая дверь шлюза).
+                Vector3 eye = _player!.GlobalPosition + Vector3.Up * 0.55f;
+                var h = _player.EvaTestHoverAt(eye, (_extPos - eye).Normalized());
+                if (h is not { Button: not null } hv)
+                {
+                    if (++_pbTick < 3)
+                        return; // ждём перерасчёт hover
+                    Check("PB3: hover на ext-кнопке после PB2", false);
+                    GD.Print($"[PROBE PB] ext-hover null: eye={eye} ext={_extPos} miss={_player.EvaTestLastMiss()}");
+                    _phase = Phase.Done;
+                    break;
+                }
+                Check("PB3: hover на ext-кнопке после PB2", true);
+                _player.EvaTestActivateHover(hv);
+                _phase = Phase.PBWaitInt;
+                break;
+            }
+            case Phase.PBWaitInt:
+            {
+                // int открыта (PB2), ext закрыта → ext-кнопка при закрытой
+                // ext НЕ закрывает (её цель — закрытая наружная): правило
+                // отказывает «шлюз не герметичен» (открыта внутренняя).
+                if (_intBtn.Refusing || _extBtn.Refusing)
+                {
+                    Check($"PB4: отказ при негерметичном шлюзе (int={_intBtn.Refusing} ext={_extBtn.Refusing})", true);
+                    Check("PB4b: двери не изменились (отказ)", _lock!.InternalOpen && !_lock!.ExternalOpen);
+                    _phase = Phase.PBWaitExtToggle;
+                    return;
+                }
+                if (++_pbTick > 200)
+                {
+                    Check("PB4: отказ ext-кнопки при негерметичном шлюзе не показан", false);
+                    _phase = Phase.Done;
+                }
+                return;
+            }
+            case Phase.PBWaitExtToggle:
+            {
+                // Завершение: фазы PB-ветки отработали (интерлок, toggle,
+                // отказ при негерметичном шлюзе). Состояние — int открыта.
+                Check("PB5: состояние шлюза после PB-ветки (int открыта, ext закрыта)",
+                    _lock!.InternalOpen && !_lock!.ExternalOpen);
+                _phase = Phase.Done;
+                return;
             }
 
             // ── п.8.1: старт снаружи, шлюз герметичен ─────────────────────
@@ -250,8 +382,11 @@ public partial class AirlockTest : Node
                 Check("п.8.1: старт — снаружи шлюза", !_player!.HatchTestInside(_lock!));
                 Check("п.8.1: старт — обе двери закрыты, шлюз герметичен",
                       !_lock!.ExternalOpen && !_lock!.InternalOpen && _lock!.IsSealed);
-                Check("п.8.1: hover-подсказка у наружной двери",
-                      _player!.HatchHoverHint().Contains("наружную"));
+                // Снаружи (за кормой, локальный −Z) F у закрытого шлюза ведёт
+                // к НАРУЖНОЙ двери (влёт в шлюз) — см. п.8.2. Со стороны кабины
+                // (+Z) F теперь открывает ВНУТРЕННЮЮ (выход из корабля) —
+                // отдельная проверка в DecksTest п.4. Позицию не трогаем:
+                // полётный накат п.8 (общий дрейф CoastVel) не сбивается.
                 _phase = Phase.P2OpenExt;
                 break;
             }
@@ -380,8 +515,8 @@ public partial class AirlockTest : Node
                 _p4Ship = _ship!.GlobalPosition;
                 // Hover на джетпаке внутри при открытой наружной — цикл внутрь
                 // (та же машина состояний, что F).
-                Check("п.8.4a: hover внутри шлюза на джетпаке — шлюзование (на палубу)",
-                      _player!.HatchHoverHint().Contains("шлюзование"));
+                Check("п.8.4a: игрок внутри шлюза на джетпаке",
+                      _player!.HatchTestInside(_lock!) && _player.Mode == EvaMode.Jetpack);
                 _player.EvaTestDetachOrSeat();
                 Check("п.8.4: цикл: наружная закрыта", !_lock!.ExternalOpen);
                 Check("п.8.4: цикл: внутренняя открыта", _lock!.InternalOpen);
@@ -550,9 +685,8 @@ public partial class AirlockTest : Node
                       _player.Mode == EvaMode.Boots
                       && body != null
                       && (body == _floor || body == deckInt || body == hullDeck));
-                Check("п.8.7: hover внутри шлюза (ботинки) — шлюзование наружу доступно",
-                      _player.HatchHoverHint().Contains("шлюзование")
-                      || _player.HatchHoverHint().Contains("космос"));
+                Check("п.8.7: игрок внутри шлюза (ботинки) — шлюзование наружу возможно",
+                      _player.HatchTestInside(_lock!) && _player.Mode == EvaMode.Boots);
                 _phase = Phase.P7Reverse;
                 break;
             }

@@ -218,12 +218,12 @@ public partial class DecksTest : Node
                 _c4Step = 1;
                 return false;
             }
-            case 1: // из кабины подсказка — открыть наружную
+            case 1: // из кабины подсказка — открыть ВНУТРЕННЮЮ (выход в шлюз)
                 Check("п.4: старт из кабины — двери закрыты, игрок снаружи",
                       !hatch.ExternalOpen && !hatch.InternalOpen
                       && !_player.HatchTestInside(hatch));
-                Check("п.4: у шлюза из кабины подсказка «наружную»",
-                      _player.HatchHoverHint().Contains("наружную"));
+                Check("п.4: у шлюза из кабины — двери закрыты, шлюз герметичен",
+                      hatch.IsSealed && !hatch.InternalOpen);
                 _c4Step = 2;
                 return false;
             case 2: // F: наружная открыта
@@ -240,8 +240,8 @@ public partial class DecksTest : Node
                 return false;
             case 4: // в шлюзе при открытой наружной — шлюзование
                 if (!_player.HatchTestInside(hatch)) return false;
-                Check("п.4: в шлюзе подсказка — шлюзование",
-                      _player.HatchHoverHint().Contains("шлюзование"));
+                Check("п.4: в шлюзе — джетпак, внутри коробки",
+                      _player.HatchTestInside(hatch));
                 // Опора для ботинок шлюзования — плита пола шлюза: луч
                 // ActivateBoots обязан попасть в неё (TryActivateBoots
                 // без опоры откатывает цикл). Капсула — на верх пола

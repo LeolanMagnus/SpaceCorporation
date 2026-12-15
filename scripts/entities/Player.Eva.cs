@@ -409,6 +409,13 @@ public partial class Player
             MissHint($"F: под курсором нет панели управления ({_panelHoverWhy})");
             return;
         }
+        // Кнопка интерактивной панели под прицелом: F — её действие (владелец
+        // сам решает, что делать; недоступная кнопка покажет отказ).
+        if (hover.Button is { } button)
+        {
+            PressButton(button);
+            return;
+        }
         if (!ActivateHoverSeat(hover))
             return; // отказ (занятость/адрес) уже объяснён внутри маршрута
     }
@@ -1665,16 +1672,22 @@ public partial class Player
     /// 12 м — «не на весь космос»).</summary>
     public const float PanelHoverRangeM = 12f;
 
-    /// <summary>Один собранный hover-хит по панели (п.5/п.6): позиция попадания,
-    /// панель, адрес кресла, дистанция, занятость. `Seat` — ссылка на кресло
-    /// панели (net-id берём из неё, адрес не дублируем).</summary>
+    /// <summary>Один собранный hover-хит по интерактиву (п.5/п.6): позиция
+    /// попадания, физический узел, адрес кресла, дистанция, занятость; для кнопок
+    /// (<see cref="Button"/>) — сама кнопка и её владелец-панель. `Seat` —
+    /// ссылка на кресло панели (net-id берём из неё, адрес не дублируем).</summary>
     public struct PanelHover
     {
-        public ControlPanel Panel;
-        public AttachPoint Seat;
+        public GodotObject Panel;
+        public AttachPoint? Seat;
         public Vector3 HitPos;
         public float Dist;
         public bool IsBusy;
+        /// <summary>Кнопка интерактивной панели под прицелом (null — хит по
+        /// панели кресла).</summary>
+        public PanelButton? Button;
+        /// <summary>Владелец кнопки (для маршрута нажатия).</summary>
+        public InteractPanel? ButtonOwner;
     }
 
     /// <summary>Актуальный hover «панель под прицелом»: ставится каждый
@@ -1694,6 +1707,12 @@ public partial class Player
     /// <c>ActivateHoverSeat</c> — единственном живом пути «сесть» (гейт
     /// «только через панель»).</summary>
     private ControlPanel? _justSeatedPanel;
+    /// <summary>Последняя нажатая кнопка интерактивной панели (тестовый шов
+    /// «F по кнопке сработал»): владелец + имя кнопки.</summary>
+    private (InteractPanel? Owner, string Button) _lastButtonPress;
+    /// <summary>Тестовый шов: кнопка последнего нажатия (отказ рисуется на ней).</summary>
+    public PanelButton? EvaTestLastPressedButton => _lastPressedButton;
+    private PanelButton? _lastPressedButton;
 
     /// <summary>Активен ли сбор hover: EVA-режимы (Jetpack/Boots), свободный
     /// игрок, локальность. В кресле панель своей подсказки не просим (В14=B:
@@ -1743,7 +1762,8 @@ public partial class Player
 
     /// <summary>Панель, в которую целится локальный игрок (тот же hover, что
     /// кормит подсказку HUD). null — под прицелом нет панели.</summary>
-    public ControlPanel? AimedPanel => PanelHoverNow?.Panel;
+    public ControlPanel? AimedPanel => PanelHoverNow is { Button: null } h
+        ? h.Panel as ControlPanel : null;
 
     /// <summary>Панель, кресло которой игрок занял последним нажатием F — HUD
     /// показывает над перекрестием подсказку «F отстегнуться», пока игрок сидит
@@ -1753,15 +1773,43 @@ public partial class Player
         _justSeatedPanel != null && GodotObject.IsInstanceValid(_justSeatedPanel)
             ? _justSeatedPanel : null;
 
+    /// <summary>Панель, кресло которой игрок занял последним нажатием F (тестовый
+    /// шов: «панель реально нажата»).</summary>
+    public ControlPanel? EvaTestJustSeatedPanel() => JustSeatedPanel;
+
     /// <summary>Собрать hover по лучу (from → from+dir*PanelHoverRangeM).
     /// Возвращает null и причину отказа в `why`, иначе хит. Гейты:
-    /// панель обязана быть ПЕРВЫМ попаданием луча на `EvaRayMask` — иначе
-    /// подсказка всплывала бы сквозь корпуса/палубы (п.5 «луч реально попал»).</summary>
+    /// интерактив обязана быть ПЕРВЫМ попаданием луча на `EvaRayMask` — иначе
+    /// подсказка всплывала бы сквозь корпуса/палубы (п.5 «луч реально попал»).
+    /// Хит по КНОПКЕ интерактивной панели не требует кресла — у кнопки свой
+    /// владелец-обработчик (<see cref="PanelHover.ButtonOwner"/>).</summary>
     private PanelHover? HoverPanelOnRay(Vector3 from, Vector3 dir, out string why)
     {
-        ControlPanel? panel = ControlPanelOnRay(from, from + dir * PanelHoverRangeM, out why);
-        if (panel == null)
+        PanelHit? hit = ControlPanelOnRay(from, from + dir * PanelHoverRangeM, out why);
+        if (hit == null)
             return null;
+        float dist = from.DistanceTo(hit.Value.Point);
+
+        if (hit.Value.Button is { } button)
+        {
+            // Подсветка наведения: горит только кнопка под прицелом.
+            foreach (PanelButton b in hit.Value.Owner?.Buttons ?? new System.Collections.Generic.List<PanelButton>())
+                b.SetHovered(b == button);
+            return new PanelHover
+            {
+                Panel = hit.Value.Panel,
+                HitPos = hit.Value.Point,
+                Dist = dist,
+                Button = button,
+                ButtonOwner = hit.Value.Owner,
+            };
+        }
+
+        if (hit.Value.Panel is not ControlPanel panel)
+        {
+            why = "хит по неизвестному интерактиву";
+            return null;
+        }
         AttachPoint? seat = panel.Seat;
         if (seat == null || seat.NetId < 0 || seat.OwnerNetId <= 0)
         {
@@ -1773,17 +1821,29 @@ public partial class Player
         {
             Panel = panel,
             Seat = seat,
-            HitPos = from + dir * (from.DistanceTo(panel.GlobalPosition)),
-            Dist = from.DistanceTo(panel.GlobalPosition),
+            HitPos = hit.Value.Point,
+            Dist = dist,
             IsBusy = busy,
         };
     }
 
-    /// <summary>Ближайшая по лучу панель (слой `ControlPanel` ПЕРВОМ попаданием
-    /// на `EvaRayMask`). Ближайшее попадание спрашиваем у физического пространства
-    /// целиком (маска EVA), и требуем, чтобы им оказалась панель: луч, сначала
-    /// зацепивший корпус, панель «сквозь корпус» не показывает.</summary>
-    private ControlPanel? ControlPanelOnRay(Vector3 from, Vector3 to, out string why)
+    /// <summary>Хит EVA-интерактива: физическая Area3D (панель кресла
+    /// `ControlPanel` либо кнопка `PanelButton`), точка и расстояние до неё.
+    /// `Button` ≠ null — прицел на кнопке интерактивной панели (F исполнит
+    /// действие владельца через `InteractPanel.ButtonPressed`).</summary>
+    public readonly record struct PanelHit(
+        GodotObject Panel,
+        Vector3 Point,
+        float Distance,
+        PanelButton? Button,
+        InteractPanel? Owner);
+
+    /// <summary>Ближайший по лучу интерактив (слой `ControlPanel` ПЕРВЫМ
+    /// попаданием на `EvaRayMask`): панель кресла или кнопка интерактивной
+    /// панели. Ближайшее попадание спрашиваем у физического пространства
+    /// целиком (маска EVA), и требуем, чтобы им оказался интерактив: луч,
+    /// сначала зацепивший корпус, «сквозь корпус» его не показывает.</summary>
+    private PanelHit? ControlPanelOnRay(Vector3 from, Vector3 to, out string why)
     {
         var space = GetWorld3D()?.DirectSpaceState;
         if (space == null)
@@ -1802,15 +1862,20 @@ public partial class Player
             why = "луч ни во что не попал";
             return null;
         }
-        // Ближайшее попадание — не панель ⇒ панель перекрыта (корпус/палуба/станция).
-        if (hit["collider"].As<GodotObject>() is not ControlPanel panel
-            || (panel.CollisionLayer & CollisionLayers.ControlPanel) == 0u)
+        // Ближайшее попадание — не интерактив ⇒ перекрыто (корпус/палуба/станция).
+        var hitObj = hit["collider"].As<GodotObject>();
+        uint layer = hitObj is ControlPanel cp ? cp.CollisionLayer
+                   : hitObj is PanelButton pb ? pb.CollisionLayer : 0u;
+        if ((layer & CollisionLayers.ControlPanel) == 0u)
         {
             why = "панель перекрыта другим объектом";
             return null;
         }
         why = "";
-        return panel;
+        var button = hitObj as PanelButton;
+        var owner = button?.GetParent() as InteractPanel;
+        return new PanelHit(hitObj, hit["position"].AsVector3(),
+            from.DistanceTo(hit["position"].AsVector3()), button, owner);
     }
 
     /// <summary>Подпись в подсказке: клавиша действия `detach` (F/геймпад) из
@@ -1848,8 +1913,8 @@ public partial class Player
             return false;
         }
         AttachToPointRouted(hover.Seat);
-        if (IsAttached)
-            _justSeatedPanel = hover.Panel; // «то самое» кресло для HUD «F отстегнуться»
+        if (IsAttached && hover.Panel is ControlPanel panel)
+            _justSeatedPanel = panel; // «то самое» кресло для HUD «F отстегнуться»
         return IsAttached;
     }
 
@@ -1873,29 +1938,30 @@ public partial class Player
         return h;
     }
 
+    /// <summary>Нажать кнопку интерактивной панели (F по кнопке): недоступная
+    /// кнопка показывает отказ («ОТКАЗАНО» + причина), доступная — действие
+    /// владельца через событие `ButtonPressed`.</summary>
+    public void PressButton(PanelButton button)
+    {
+        if (!button.Available)
+        {
+            button.Refuse("кнопка недоступна");
+            return;
+        }
+        var owner = button.GetParentOrNull<InteractPanel>();
+        _lastButtonPress = (owner, button.Name.ToString());
+        _lastPressedButton = button;
+        owner?.RaiseButtonPressed(button.Name.ToString());
+    }
+
+    /// <summary>Тестовый шов: последняя нажатая кнопка (owner, имя) — для
+    /// проверок «F по кнопке сработал» без эмуляции ввода.</summary>
+    public (InteractPanel? Owner, string Button) EvaTestLastButtonPress() => _lastButtonPress;
+
     /// <summary>Актуальный hover-хит (для HUD-виджета и теста п.5: текст
     /// подсказки строится из последнего хита + литеры InputMap).</summary>
     public PanelHover? EvaTestPanelHoverNow() =>
-        _panelHover is { } h && GodotObject.IsInstanceValid(h.Seat) &&
-        GodotObject.IsInstanceValid(h.Panel) ? h : null;
-
-    /// <summary>Текст подсказки по hover-хиту (п.5/Е2): занятая точка — «кресло
-    /// занято», свободная — «<литера> сесть за штурвал» + `keylabel=` (шов
-    /// теста: литеры из InputMap). Пустая строка — хита нет.</summary>
-    public static string PanelHoverHint(PanelHover hover)
-    {
-        string key = PanelKeyText(); // "keylabel=F"
-        char letter = key.Length > "keylabel=".Length
-            ? key["keylabel=".Length] : '?';
-        return hover.IsBusy
-            ? $"кресло занято ({key})"
-            : $"{letter} сесть за штурвал ({key})";
-    }
-
-    /// <summary>Текст последней активной подсказки ("" — хита нет): шов теста
-    /// п.5 и источник для HUD-виджета (Е2).</summary>
-    public string EvaTestPanelHintText() =>
-        EvaTestPanelHoverNow() is { } h ? PanelHoverHint(h) : "";
+        _panelHover is { } h && GodotObject.IsInstanceValid(h.Panel) ? h : null;
 
     /// <summary>Шов п.6: «клик по подсказке/клавиша» — активировать кресло хита;
     /// true ⇒ игрок пристёгнут и стал пилотом (проверяет тест).</summary>
@@ -1905,6 +1971,13 @@ public partial class Player
         {
             MissHint("hover активен только у локального свободного игрока в EVA");
             return false;
+        }
+        // Кнопка интерактивной панели: F — её действие (тот же маршрут, что
+        // и у настоящей F-ветки в OnActivateHover).
+        if (hover.Button is { } button)
+        {
+            PressButton(button);
+            return true;
         }
         return ActivateHoverSeat(hover);
     }

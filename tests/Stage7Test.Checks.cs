@@ -955,12 +955,9 @@ public partial class Stage7Test : Node
         Check("п.4: адрес кресла валидный (OwnerNetId>0, NetId>=0)",
               h.Value.Seat!.OwnerNetId > 0 && h.Value.Seat.NetId >= 0);
 
-        string hint = _player.EvaTestPanelHintText();
-        Check("п.5: подсказка строится и содержит «сесть за штурвал»",
-              hint.Contains("сесть за штурвал"));
-        Check("п.5: подсказка содержит литеру клавиши (keylabel=)",
-              hint.Contains("keylabel=") && hint.Length > "keylabel=".Length);
-        Check("п.5: свободная панель НЕ говорит «занято»", !hint.Contains("занято"));
+        // Подсказок больше нет (решение ТЗ: текст — на кнопках, у панели
+        // кресла — только хит-состояние). Хит-состояние проверено выше.
+        Check("п.5: свободная панель — хит без «занято»", !h.Value.IsBusy);
 
         // Готовим перекрытие на СЛЕДУЮЩУЮ фазу: добавляем стенку сейчас — она
         // попадёт в `PhysicsDirectSpaceState` только на следующем флеше, поэтому
@@ -1008,7 +1005,6 @@ public partial class Stage7Test : Node
         bool occluded = h == null && _player.EvaTestLastMiss().Contains("перекрыта");
         if (h != null) GD.Print($"    [DBG occluded?] hit z={h.Value.HitPos.Z:F2} busy={h.Value.IsBusy}");
         Check("п.4: стенка перекрывает луч ⇒ хита нет, отказ объяснён «перекрыта»", occluded);
-        Check("п.5: без хита подсказка пуста", _player.EvaTestPanelHintText() == "");
 
         // Убираем стенку: сначала СИНХРОННО уводим её далеко (присваивание
         // GlobalPosition толкает форму в физическом сервере сразу — луч следующего
@@ -1048,9 +1044,6 @@ public partial class Stage7Test : Node
         var h = _player.EvaTestHoverAt(HoverEye(), ToPanel());
         Check("п.6: хит по занятой панели есть", h != null);
         Check("п.6: хит сообщает кресло занятым", h != null && h.Value.IsBusy);
-        if (h != null)
-            Check("п.6: подсказка занятой панели говорит «занято»",
-                  Player.PanelHoverHint(h.Value).Contains("занято"));
 
         // Активация занятого кресла — отказ (свежая занятость, не устаревший хит).
         bool activated = h != null && _player.EvaTestActivateHover(h.Value);

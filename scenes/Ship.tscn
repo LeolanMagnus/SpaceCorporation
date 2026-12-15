@@ -1,225 +1,200 @@
-[gd_scene load_steps=15 format=3 uid="uid://b4nhmt5oasyr1"]
+[gd_scene format=3 uid="uid://b4nhmt5oasyr1"]
 
-; Сцена корабля-курьера (ShipType=0). Нос −Z.
-;
-; Полная ПЛОСКАЯ компоновка: каждый корабль — параллелипипед (габарит 2.2×2.3×4.6,
-; низ корпуса y=0), выполняющий роль ПОЛА (DeckHull, слои Ship|Deck), на котором
-; стоят кресло пилота (Seat.tscn), панель управления (ControlPanel.tscn), шлюз
-; (Airlock.tscn, за кормой) и орудие (WeaponTurret.tscn, у nosesреза).
-; Границы жилой палубы (стены, потолок) — слой 257 (Ship|Deck), полупрозрачные
-; (alpha 0.35) для дебага: видно, где каюта, и капсула игрока упирается в них
-; джетпаком. Числа полёта — в каталоге (ShipTypes.cs), не здесь.
-; Сцены-наследники (ShipHauler.tscn, ShipContainerFreighter.tscn) повторяют
-; структуру своими габаритами (ship-scene-guide.md п.2).
-
-[ext_resource type="Script" path="res://scripts/entities/Ship.cs" id="1_ship"]
-[ext_resource type="Script" path="res://scripts/net/NetState.cs" id="2_netstate"]
-[ext_resource type="Script" path="res://scripts/entities/ShipHealthState.cs" id="3_health"]
+[ext_resource type="Script" uid="uid://c4agxptd4h3ct" path="res://scripts/entities/Ship.cs" id="1_ship"]
+[ext_resource type="Script" uid="uid://bm332njgtxulv" path="res://scripts/net/NetState.cs" id="2_netstate"]
+[ext_resource type="Script" uid="uid://6dd4d87tobcw" path="res://scripts/entities/ShipHealthState.cs" id="3_health"]
 [ext_resource type="SceneReplicationConfig" path="res://scenes/ShipReplication.tres" id="5_replcfg"]
 [ext_resource type="SceneReplicationConfig" path="res://scenes/ShipHealthReplication.tres" id="6_healthcfg"]
-[ext_resource type="Script" path="res://scripts/entities/AttachPoint.cs" id="7_attach"]
-[ext_resource type="PackedScene" path="res://scenes/Airlock.tscn" id="8_airlock"]
-[ext_resource type="PackedScene" path="res://scenes/WeaponTurret.tscn" id="9_turret"]
+[ext_resource type="PackedScene" uid="uid://bebrkttc52s6r" path="res://scenes/Airlock.tscn" id="8_airlock"]
+[ext_resource type="PackedScene" uid="uid://cwpturret0aim" path="res://scenes/WeaponTurret.tscn" id="9_turret"]
 [ext_resource type="PackedScene" path="res://scenes/ControlPanel.tscn" id="10_panel"]
 [ext_resource type="PackedScene" path="res://scenes/Seat.tscn" id="12_seat"]
 
-; ── Коллизия корпуса: query-бокс HullSize (физика отключена) ────────────────
 [sub_resource type="BoxShape3D" id="BoxShape3D_courier"]
 size = Vector3(2.2, 2.3, 4.6)
-
-; ── Пол (палуба): верх y=0, плита 0.1; кормовые 0.3 м укорочены — торец пола
-; не входил в проход капсулы в шлюз (AirlockTest п.8.3):
-; z ∈ [−2.3, 1.95], глубина 4.25, центр z=−0.175 ──────────────────────────────
-[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
-size = Vector3(2.2, 0.1, 4.25)
-
-[sub_resource type="BoxMesh" id="BoxMesh_deck"]
-size = Vector3(2.2, 0.1, 4.25)
 
 [sub_resource type="StandardMaterial3D" id="Mat_deck"]
 albedo_color = Color(0.45, 0.47, 0.5, 1)
 
-; ── Полупрозрачные дебаг-границы каюты (стены, потолок, слой Ship|Deck) ────
-[sub_resource type="StandardMaterial3D" id="Mat_boundary"]
-transparency = 1
-blend_mode = 1
-albedo_color = Color(0.2, 0.9, 0.8, 0.35)
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+size = Vector3(2.2, 0.1, 4.25)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_deck"]
+size = Vector3(2.2, 0.1, 4.25)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallSide"]
 size = Vector3(0.1, 3.4, 4.6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wallSide"]
-size = Vector3(0.1, 3.4, 4.6)
-
-; Носовая стена с проёмом под орудие (проём x ∈ [−0.5, 0.5] — ствол 1.0):
-; две стойки по 0.2 по краям и перемычка над проёмом.
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallFore"]
 size = Vector3(0.2, 3.4, 0.1)
 
-[sub_resource type="BoxMesh" id="BoxMesh_wallFore"]
-size = Vector3(0.2, 3.4, 0.1)
-
-; Кормовая стена с проёмом под шлюз (проём x ∈ [−0.5, 0.5] — шлюз 1.2):
-; две стойки по 0.2 по краям и перемычка над проёмом.
 [sub_resource type="BoxShape3D" id="BoxShape3D_wallAft"]
-size = Vector3(0.2, 3.4, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wallAft"]
 size = Vector3(0.2, 3.4, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
 size = Vector3(0.6, 0.35, 0.1)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_ceiling"]
+size = Vector3(2.2, 0.1, 4.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_boundary"]
+transparency = 1
+blend_mode = 1
+albedo_color = Color(0.2, 0.9, 0.8, 0.35)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wallSide"]
+size = Vector3(0.1, 3.4, 4.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wallFore"]
+size = Vector3(0.2, 3.4, 0.1)
+
 [sub_resource type="BoxMesh" id="BoxMesh_lintel"]
 size = Vector3(0.6, 0.35, 0.1)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_ceiling"]
-size = Vector3(2.2, 0.1, 4.6)
+[sub_resource type="BoxMesh" id="BoxMesh_wallAft"]
+size = Vector3(0.2, 3.4, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ceiling"]
 size = Vector3(2.2, 0.1, 4.6)
 
-[node name="Ship" type="RigidBody3D"]
-collision_layer = 1
+[node name="Ship" type="RigidBody3D" unique_id=2138688485]
 collision_mask = 0
 mass = 1200.0
 script = ExtResource("1_ship")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=670697533]
 shape = SubResource("BoxShape3D_courier")
 disabled = true
 debug_color = Color(0, 0.8, 0.8, 0.4)
 
-[node name="ShipHull" type="Node3D" parent="."]
+[node name="ShipHull" type="Node3D" parent="." unique_id=1174991276]
 
-[node name="DeckHull" type="StaticBody3D" parent="ShipHull"]
+[node name="DeckHull" type="StaticBody3D" parent="ShipHull" unique_id=281376281]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.125)
-; 257 = Ship|Deck: Mask у капсулы (Station|Target|Ship) цепляет борт —
-; джетпак упирается в обшивку (HabDeckTest Clip4), ботинки липнут к палубе.
 collision_layer = 257
 collision_mask = 0
 
-[node name="Mesh" type="MeshInstance3D" parent="ShipHull/DeckHull"]
+[node name="Mesh" type="MeshInstance3D" parent="ShipHull/DeckHull" unique_id=267756966]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.125)
-mesh = SubResource("BoxMesh_deck")
 material_override = SubResource("Mat_deck")
+mesh = SubResource("BoxMesh_deck")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ShipHull/DeckHull"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ShipHull/DeckHull" unique_id=1476696583]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, -0.125)
 shape = SubResource("BoxShape3D_deck")
 
-[node name="AttachPoints" type="Node3D" parent="ShipHull"]
+[node name="AttachPoints" type="Node3D" parent="ShipHull" unique_id=870629901]
 
-[node name="Seat" parent="ShipHull/AttachPoints" instance=ExtResource("12_seat")]
+[node name="Seat" parent="ShipHull/AttachPoints" unique_id=1490038617 instance=ExtResource("12_seat")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -1.1)
 
-[node name="ControlPanel" parent="ShipHull/AttachPoints" instance=ExtResource("10_panel")]
+[node name="ControlPanel" parent="ShipHull/AttachPoints" unique_id=1539354536 instance=ExtResource("10_panel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, -1.95)
 SeatPath = NodePath("../Seat")
 
-[node name="Weapon" parent="ShipHull" instance=ExtResource("9_turret")]
+[node name="Weapon" parent="ShipHull" unique_id=1638592232 instance=ExtResource("9_turret")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, -2.05)
 
-[node name="CabinWalls" type="StaticBody3D" parent="ShipHull"]
+[node name="CabinWalls" type="StaticBody3D" parent="ShipHull" unique_id=1898691208]
 collision_layer = 257
 collision_mask = 0
 
-[node name="WallPort" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallPort" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=811712060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.7, 0)
 shape = SubResource("BoxShape3D_wallSide")
 
-[node name="WallStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=2105028098]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.7, 0)
 shape = SubResource("BoxShape3D_wallSide")
 
-; Стойки носовой стены: проём x ∈ [−0.5, 0.5] (ствол 1.0).
-[node name="WallForePort" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallForePort" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=1060851383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.7, -2.25)
 shape = SubResource("BoxShape3D_wallFore")
 
-[node name="WallForeStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallForeStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=956918597]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.7, -2.25)
 shape = SubResource("BoxShape3D_wallFore")
 
-[node name="WallAftPort" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallAftPort" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=1587990843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.7, 2.25)
 shape = SubResource("BoxShape3D_wallAft")
 
-[node name="WallAftStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallAftStarboard" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=1152962443]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.7, 2.25)
 shape = SubResource("BoxShape3D_wallAft")
 
-[node name="WallAftLintel" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="WallAftLintel" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=1816472532]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 2.25)
 shape = SubResource("BoxShape3D_lintel")
 
-[node name="Ceiling" type="CollisionShape3D" parent="ShipHull/CabinWalls"]
+[node name="Ceiling" type="CollisionShape3D" parent="ShipHull/CabinWalls" unique_id=1756266732]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
 shape = SubResource("BoxShape3D_ceiling")
 
-[node name="WallMeshes" type="Node3D" parent="ShipHull/CabinWalls"]
+[node name="WallMeshes" type="Node3D" parent="ShipHull/CabinWalls" unique_id=823475572]
 
-[node name="WallPortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallPortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=995693595]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.7, 0)
-mesh = SubResource("BoxMesh_wallSide")
 material_override = SubResource("Mat_boundary")
+mesh = SubResource("BoxMesh_wallSide")
 
-[node name="WallStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=1631748531]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 1.7, 0)
+material_override = SubResource("Mat_boundary")
 mesh = SubResource("BoxMesh_wallSide")
-material_override = SubResource("Mat_boundary")
 
-[node name="WallForePortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallForePortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=1393525687]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.7, -2.25)
-mesh = SubResource("BoxMesh_wallFore")
 material_override = SubResource("Mat_boundary")
+mesh = SubResource("BoxMesh_wallFore")
 
-[node name="WallForeStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallForeStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=403661421]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.7, -2.25)
+material_override = SubResource("Mat_boundary")
 mesh = SubResource("BoxMesh_wallFore")
-material_override = SubResource("Mat_boundary")
 
-[node name="WallForeLintelMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallForeLintelMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=1884650050]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -2.25)
-mesh = SubResource("BoxMesh_lintel")
 material_override = SubResource("Mat_boundary")
+mesh = SubResource("BoxMesh_lintel")
 
-[node name="WallAftPortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallAftPortMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=1150943473]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 1.7, 2.25)
-mesh = SubResource("BoxMesh_wallAft")
 material_override = SubResource("Mat_boundary")
+mesh = SubResource("BoxMesh_wallAft")
 
-[node name="WallAftStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallAftStarboardMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=361031366]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.7, 2.25)
+material_override = SubResource("Mat_boundary")
 mesh = SubResource("BoxMesh_wallAft")
-material_override = SubResource("Mat_boundary")
 
-[node name="WallAftLintelMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="WallAftLintelMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=813785542]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 2.25)
+material_override = SubResource("Mat_boundary")
 mesh = SubResource("BoxMesh_lintel")
-material_override = SubResource("Mat_boundary")
 
-[node name="CeilingMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes"]
+[node name="CeilingMesh" type="MeshInstance3D" parent="ShipHull/CabinWalls/WallMeshes" unique_id=149393665]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, 0)
-mesh = SubResource("BoxMesh_ceiling")
 material_override = SubResource("Mat_boundary")
+mesh = SubResource("BoxMesh_ceiling")
 
-[node name="NetState" type="Node" parent="."]
+[node name="Airlock" parent="ShipHull" unique_id=1336467536 instance=ExtResource("8_airlock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 2.3)
+
+[node name="NetState" type="Node" parent="." unique_id=1438565278]
 script = ExtResource("2_netstate")
 
-[node name="Synchronizer" type="MultiplayerSynchronizer" parent="."]
-replication_interval = 0.0333333
+[node name="Synchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1537395031]
+replication_interval = 0.033333
 replication_config = ExtResource("5_replcfg")
 
-[node name="ShipHealthState" type="Node" parent="."]
+[node name="ShipHealthState" type="Node" parent="." unique_id=2068492490]
 script = ExtResource("3_health")
 
-[node name="ShipHealthSynchronizer" type="MultiplayerSynchronizer" parent="."]
+[node name="ShipHealthSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=1876046748]
 replication_config = ExtResource("6_healthcfg")
 
-; Позиция как в старой сцене (Decks/Airlock z=2.15, y=-0.95 — пол шлюза
-; на уровне низа палубы DeckHull): y=0 оставлял порог Sill EndExt (y
-; ∈[-0.05,0]) на пути капсулы — она упиралась в перемычку на z=2.85
-; (AirlockTest п.8.3 «застрял на z=3.25»).
-[node name="Airlock" parent="ShipHull" instance=ExtResource("8_airlock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 2.3)
+[node name="AreaLight3D" type="AreaLight3D" parent="." unique_id=2049752096]
+transform = Transform3D(1, 0, 0, 0, 0.012309196, 0.99992424, 0, -0.99992424, 0.012309196, 0, 3.219922, 0)
+light_energy = 1.444
+light_size = 0.509

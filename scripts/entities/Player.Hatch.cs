@@ -8,6 +8,8 @@ namespace SpaceCorporation;
 ///
 /// Клавиша F (в свободном EVA-режиме, если под курсором нет панели) —
 /// одно действие на все состояния шлюза, машина состояний проста:
+///   0. Игрок снаружи у закрытой внутренней двери (в кабине), шлюз
+///      герметичен ⇒ ОТКРЫТЬ внутреннюю — игрок выходит в шлюз из корабля.
 ///   1. Игрок снаружи у наружной двери, шлюз герметичен ⇒ ОТКРЫТЬ наружную
 ///      дверь (дальше игрок влетает внутрь на джетпаке).
 ///   2. Игрок внутри шлюза на джетпаке, наружная дверь открыта ⇒ ЦИКЛ
@@ -60,6 +62,15 @@ public partial class Player : CharacterBody3D
             return true;
         }
 
+        // В кабине у закрытой внутренней — открыть внутреннюю, чтобы выйти
+        // в шлюз (иначе F «съедал» герметичный шлюз и выход был невозможен).
+        if (!inside && hatch.ExternalOpen == false && hatch.InternalOpen == false && hatch.IsSealed)
+        {
+            hatch.SetInternalOpen(true);
+            MissHint("Шлюзование: внутренняя дверь открыта — проходи в шлюз");
+            return true;
+        }
+
         // Внутри на джетпаке при открытой наружной — замкнуть цикл наружу,
         // развернуться ботинками к палубе и открыть внутреннюю.
         if (inside && _mode == EvaMode.Jetpack && hatch.ExternalOpen && !hatch.InternalOpen)
@@ -103,7 +114,14 @@ public partial class Player : CharacterBody3D
         // Снаружи у закрытого шлюза — попросить открыть наружную.
         if (!inside && hatch.ExternalOpen == false && hatch.IsSealed)
         {
-            hatch.RequestHatch(HatchAction.OpenExternalFromOutside);
+            hatch.RequestHatch(HatchAction.OpenExternal);
+            return true;
+        }
+
+        // В кабине у закрытой внутренней — попросить открыть внутреннюю.
+        if (!inside && hatch.ExternalOpen == false && hatch.InternalOpen == false && hatch.IsSealed)
+        {
+            hatch.RequestHatch(HatchAction.OpenInternal);
             return true;
         }
 
@@ -159,27 +177,6 @@ public partial class Player : CharacterBody3D
 
     /// <summary>Тестовый шов (стенд Clip6): внутри ли игрок коробки шлюза.</summary>
     public bool HatchTestInside(Airlock a) => IsInsideAirlock(a);
-
-    /// <summary>Hover-подсказка шлюза для HUD ("" — шлюза рядом нет или для
-    /// его двери нечего делать). Та же машина состояний, что у
-    /// `HatchTryInteract`: «что подсказано — то и действует».</summary>
-    public string HatchHoverHint()
-    {
-        if (_mode == EvaMode.Seat)
-            return "";
-        Airlock? hatch = NearestAirlock();
-        if (hatch == null)
-            return "";
-        bool inside = IsInsideAirlock(hatch);
-        string key = PanelKeyText();
-        if (!inside && !hatch.ExternalOpen && hatch.IsSealed)
-            return $"{key} — открыть наружную дверь шлюза ({key})";
-        if (inside && _mode == EvaMode.Jetpack && hatch.ExternalOpen && !hatch.InternalOpen)
-            return $"{key} — шлюзование: встать на палубу ({key})";
-        if (inside && _mode == EvaMode.Boots && hatch.InternalOpen && !hatch.ExternalOpen)
-            return $"{key} — шлюзование: выход в космос ({key})";
-        return "";
-    }
 
     /// <summary>Внутри ли игрок коробки шлюза (габариты Airlock.tscn:
     /// x/z ±0.6 по локальным осям шлюза, y 0..2.1). Локальные оси — потому

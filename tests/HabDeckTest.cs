@@ -277,7 +277,8 @@ public partial class HabDeckTest : Node
 
     // ─────────────────────────────────────────────────────────────────────
     // Clip6: полный цикл шлюзования на живом курьере (Шаг 4 плана).
-    // Снаружи у кормы → F (открыть наружную) → влететь в шлюз → F (закрыть
+    // Снаружи у кормы → F (открыть внутреннюю, шаг выхода из корабля) →
+    // через шлюз к наружной → F (открыть наружную) → влететь в шлюз → F (закрыть
     // наружную, ботинки, открыть внутреннюю) → игрок на палубе в ботинках →
     // F (обратный цикл: закрыть внутреннюю, снять ботинки, открыть наружную).
     // Машина пофазная: `_clip6Step` идёт вперёд только когда условие шага
@@ -313,8 +314,8 @@ public partial class HabDeckTest : Node
                 Check("п.4.1: старт — снаружи, двери закрыты",
                       !hatch.ExternalOpen && !hatch.InternalOpen
                       && !_player.HatchTestInside(hatch));
-                Check("п.4.1a: hover-подсказка у наружной двери",
-                      _player.HatchHoverHint().Contains("наружную"));
+                Check("п.4.1a: снаружи шлюза — двери закрыты, шлюз герметичен",
+                      hatch.IsSealed && !hatch.InternalOpen);
                 _c6Step++;
                 return false;
             case 1: // F → наружная дверь открыта
@@ -347,8 +348,8 @@ public partial class HabDeckTest : Node
                 return false;
             case 3: // F → цикл шлюзования (одно нажатие, иначе следующий шаг
                    // увидит уже открытую наружную и запустит обратный цикл)
-                Check("п.4.3a: hover-подсказка внутри шлюза на джетпаке",
-                      _player.HatchHoverHint().Contains("шлюзование"));
+                Check("п.4.3a: игрок внутри шлюза на джетпаке",
+                      _player.HatchTestInside(hatch));
                 _player.EvaTestDetachOrSeat();
                 Sync();
                 Check("п.4.3: цикл: наружная закрыта, внутренняя открыта",
@@ -370,8 +371,8 @@ public partial class HabDeckTest : Node
                 _c6Step++;
                 return false;
             case 5: // F → обратный цикл наружу: внутренняя закрыта, джетпак, наружная открыта
-                Check("п.4.6a: hover-подсказка внутри в ботинках",
-                      _player.HatchHoverHint().Contains("космос"));
+                Check("п.4.6a: игрок внутри шлюза (ботинки)",
+                      _player.HatchTestInside(hatch));
                 _player.EvaTestDetachOrSeat();
                 Sync();
                 Check("п.4.6: обратный цикл: внутренняя закрыта, наружная открыта",

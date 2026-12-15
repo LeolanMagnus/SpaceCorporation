@@ -23,9 +23,27 @@ public partial class AirlockCycleTest : Node
         // ---- п.1 три разрешённых перехода --------------------------------
         var d = AirlockCycle.Evaluate(
             new HatchState { ExternalOpen = false, InternalOpen = false, Inside = false, OnBoots = false },
-            HatchAction.OpenExternalFromOutside);
+            HatchAction.OpenExternal);
         Check(d.Allowed && d.ExternalOpen && !d.InternalOpen,
             "открыть наружную снаружи из герметичного шлюза");
+
+        d = AirlockCycle.Evaluate(
+            new HatchState { ExternalOpen = false, InternalOpen = false, Inside = false, OnBoots = false },
+            HatchAction.OpenInternal);
+        Check(d.Allowed && !d.ExternalOpen && d.InternalOpen,
+            "открыть внутреннюю снаружи (из кабины) из герметичного шлюза");
+
+        d = AirlockCycle.Evaluate(
+            new HatchState { ExternalOpen = false, InternalOpen = false, Inside = true, OnBoots = false },
+            HatchAction.OpenInternal);
+        Check(!d.Allowed && d.Reason == HatchReject.OutsideNotAtDoor,
+            "отказ: «внутреннюю» изнутри коробки — OutsideNotAtDoor");
+
+        d = AirlockCycle.Evaluate(
+            new HatchState { ExternalOpen = true, InternalOpen = false, Inside = false, OnBoots = false },
+            HatchAction.OpenInternal);
+        Check(!d.Allowed && d.Reason == HatchReject.NotSealed,
+            "отказ: «внутреннюю» при уже открытой наружной — NotSealed");
 
         d = AirlockCycle.Evaluate(
             new HatchState { ExternalOpen = true, InternalOpen = false, Inside = true, OnBoots = false },
@@ -42,7 +60,7 @@ public partial class AirlockCycleTest : Node
         // ---- п.2 refus-ветки ---------------------------------------------
         d = AirlockCycle.Evaluate(
             new HatchState { ExternalOpen = true, InternalOpen = false, Inside = false, OnBoots = false },
-            HatchAction.OpenExternalFromOutside);
+            HatchAction.OpenExternal);
         Check(!d.Allowed && d.Reason == HatchReject.NotSealed,
             "отказ: наружную при уже открытой двери — NotSealed");
 
@@ -67,7 +85,7 @@ public partial class AirlockCycleTest : Node
         // Внутри герметичного шлюза снаружи-действие — отказ (не та сторона).
         d = AirlockCycle.Evaluate(
             new HatchState { ExternalOpen = false, InternalOpen = false, Inside = true, OnBoots = false },
-            HatchAction.OpenExternalFromOutside);
+            HatchAction.OpenExternal);
         Check(!d.Allowed && d.Reason == HatchReject.OutsideNotAtDoor,
             "отказ: «открыть снаружи» изнутри — OutsideNotAtDoor");
 

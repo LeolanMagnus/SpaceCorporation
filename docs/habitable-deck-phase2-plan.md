@@ -10,7 +10,7 @@
 | Маска коллизий EVA-игрока (`Station|Target|Ship`) + исключения на hull носителя/родителя захвата | `Player.Clip.cs` (`SetClipContext`/`RefreshClipContext`) | ✅ HabDeckTest п.0 |
 | Стены кабины курьера (7 `StaticBody3D`, слой `Deck`) с проёмом шлюза | `scenes/Ship.tscn: Decks/CabinWalls` | ✅ |
 | Шлюз-тип: коробка 1×1×2, две двери (внешняя +Z / внутренняя −Z), взаимная блокировка | `scenes/Airlock.tscn`, `scripts/entities/Airlock.cs` | ✅ (без сети) |
-| Машина шлюзования по F: открыть внешнюю → влететь → цикл (закрыть/ботинки/открыть внутреннюю) → палуба; обратно | `scripts/entities/Player.Hatch.cs` (`HatchTryInteract`/`HatchHoverHint`) | ✅ **локально**, тесты AirlockTest п.8.1–8.8 |
+| Машина шлюзования по F: открыть внешнюю → влететь → цикл (закрыть/ботинки/открыть внутреннюю) → палуба; обратно | `scripts/entities/Player.Hatch.cs` (`HatchTryInteract`) | ✅ **локально**, тесты AirlockTest п.8.1–8.8 |
 | Выход из кресла сразу ботинками на палубу | `Player.Eva.cs` (`Detach` → `TryActivateBoots`) | ✅ HabDeckTest |
 | Carry: игрок на палубе летящего корабля не соскальзывает | `StepBoots` (ΔXform) | ✅ HabDeckTest |
 | Hatch-крепление без snap (keepGlobalTransform) | `Player.Attach.ApplyAttach` по `Kind` | ✅ |

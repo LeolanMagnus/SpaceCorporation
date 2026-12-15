@@ -574,16 +574,17 @@ near 400 м / 20 Гц (полная запись) / mid 1200 м / 10 Гц / far 
 (наследуется при инстансинге, `unique_id`).
 **Шов.** HabDeckTest п.1-п.3 (хит-тесты капсулы по стенкам и шлюзу).
 
-## П.3 Шлюзование — `Airlock.cs`, `Player.Hatch.cs` (`HatchTryInteract`, `HatchHoverHint`, `HatchCycle`)
+## П.3 Шлюзование — `Airlock.cs`, `Player.Hatch.cs` (`HatchTryInteract`, `HatchCycle`)
 **Идея.** Типовой шлюз 1×1×2: наружная дверь (+Z, в космос), внутренняя (−Z, в
 жилые), обе на `Deck` 256, взаимная блокировка: открытие одной закрывает другую.
 Игрок жмёт `F` рядом с `HatchPoint` — `HatchTryInteract` открывает наружную,
 затем цикл: закрывает наружную → `TryActivateBoots` → открывает внутреннюю →
 Reparent на внутреннюю Hatch-точку. Обратный ход симметричен.
 **Как.** `Door.Open()` — `StaticBody3D`-полотно: смещается `pos += dir*slide`
-на `OpenTravel`, `CollisionDisabled = true` (форма остаётся). `HatchHoverHint`
-ищет шлюзы группы `airlock` в радиусе `HatchHintRadius`, подсказка по `F`;
-условие старта — `IsSealed` (обе двери закрыты).
+на `OpenTravel`, `CollisionDisabled = true` (форма остаётся). Управление — кнопки интерактивных
+панелей у каждой двери (`PanelButton`/`InteractPanel`): hover → `F` — действие;
+недоступное действие показывает красный отказ «ОТКАЗАНО» + причина (решение ТЗ,
+подсказок больше нет). Условие старта — `IsSealed` (обе двери закрыты).
 **Шов.** AirlockTest п.8.1–8.8; AirlockCycleTest — полный цикл в обе стороны.
 
 ## П.4 Выход из кресла ботинками на палубу — `Player.Eva.cs`

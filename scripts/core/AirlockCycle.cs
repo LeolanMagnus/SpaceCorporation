@@ -12,8 +12,13 @@ namespace SpaceCorporation;
 /// </summary>
 public enum HatchAction
 {
-    /// <summary>Игрок снаружи у наружной двери: открыть наружную (вход в шлюз).</summary>
-    OpenExternalFromOutside,
+    /// <summary>Открыть наружную дверь. Кто и откуда — решает носитель
+    /// (`Airlock.OnPanelButton`): из кабины у закрытой внутренней — сначала
+    /// открыть внутреннюю (переход в шлюз), изнутри шлюза — прямой вход.</summary>
+    OpenExternal,
+    /// <summary>Открыть внутреннюю дверь. Кто и откуда — решает носитель:
+    /// снаружи у закрытой наружной — сначала наружную, изнутри — прямой выход.</summary>
+    OpenInternal,
     /// <summary>Игрок внутри на джетпаке, наружная открыта: цикл внутрь —
     /// закрыть наружную и открыть внутреннюю (носитель по пути ставит ботинки).</summary>
     CycleIn,
@@ -72,7 +77,7 @@ public static class AirlockCycle
 
         switch (action)
         {
-            case HatchAction.OpenExternalFromOutside:
+            case HatchAction.OpenExternal:
                 // Наружную с улицы открываем только из герметичного шлюза —
                 // иначе открываем вторую дверь при открытой первой (разгерметизация).
                 if (s.Inside)
@@ -83,6 +88,21 @@ public static class AirlockCycle
                 {
                     Allowed = true, Reason = HatchReject.None,
                     ExternalOpen = true, InternalOpen = false, BootsOn = s.OnBoots,
+                };
+
+            case HatchAction.OpenInternal:
+                // Внутреннюю из кабины открываем только из герметичного шлюза
+                // (иначе вторая дверь при открытой первой — разгерметизация).
+                // Игрок обязан быть СНАРУЖИ коробки (в кабине): внутри шлюза
+                // эта пара дверей — уже другой переход (CycleIn/CycleOut).
+                if (s.Inside)
+                    return new HatchDecision { Allowed = false, Reason = HatchReject.OutsideNotAtDoor };
+                if (s.ExternalOpen || s.InternalOpen)
+                    return new HatchDecision { Allowed = false, Reason = HatchReject.NotSealed };
+                return new HatchDecision
+                {
+                    Allowed = true, Reason = HatchReject.None,
+                    ExternalOpen = false, InternalOpen = true, BootsOn = s.OnBoots,
                 };
 
             case HatchAction.CycleIn:
