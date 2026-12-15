@@ -10,3 +10,8 @@ build/
 .idea/
 *.user
 *.suo
+# Python
+__pycache__/
+*.pyc
+# Временные снимки агента
+.slopcoder/
