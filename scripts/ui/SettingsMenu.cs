@@ -65,6 +65,14 @@ public partial class SettingsMenu : Control
         Visible = false;
     }
 
+    /// <summary>Кнопка «Назад»: закрыть настройки и вернуть главное Esc-меню.</summary>
+    private void OnBack()
+    {
+        CloseMenu();
+        if (GetParent() is MainMenu menu)
+            menu.OpenMainMenu();
+    }
+
     // ── Слайдеры: показать → применить → сохранить ─────────────────────────
 
     private void RefreshFromServers()

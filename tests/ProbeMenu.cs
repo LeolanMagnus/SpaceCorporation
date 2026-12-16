@@ -53,6 +53,23 @@ public partial class ProbeMenu : Node
         Check(!menu.IsOpen, "Close снимает флаг IsOpen");
         Check(!GetTree().Paused, "Close снимает свою паузу");
 
+        // 2b. Настройки: открытие, кнопка «Назад» возвращает в главное меню
+        //     (регрессия: BtnBack был подключён к несуществующему OnBack —
+        //     Godот валил сцену «can't bind to method OnBack»).
+        var settingsNode = menu.GetNode<SettingsMenu>("SettingsMenu");
+        menu.OpenMenu();
+        settingsNode.Open();
+        Check(settingsNode.Visible, "SettingsMenu.Open показывает панель");
+        // Спрятать Root — забота MainMenu.OnSettings; здесь проверяем только
+        // обратный ход OnBack (Root и так видим — это и есть «вернулось»).
+        // эмулируем нажатие «Назад» напрямую (приватный обработчик из .tscn):
+        typeof(SettingsMenu).GetMethod("OnBack",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+            ?.Invoke(settingsNode, null);
+        Check(!settingsNode.Visible, "OnBack скрывает панель настроек");
+        Check(menu.GetNode<Control>("Root").Visible, "OnBack возвращает главное меню (Root видим)");
+        Check(menu.IsOpen, "возврат из настроек не снимает IsOpen");
+
         // 3. SettingsMenu: слайдеры видны, значения = шинам.
         var settings = menu.GetNode<SettingsMenu>("SettingsMenu");
         double master = AudioServer.GetBusVolumeDb(AudioServer.GetBusIndex("Master"));

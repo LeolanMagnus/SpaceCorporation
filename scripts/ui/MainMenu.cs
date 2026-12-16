@@ -93,6 +93,13 @@ public partial class MainMenu : CanvasLayer
         _settings.Open();
     }
 
+    /// <summary>Вернуться из настроек в панель главного меню (пауза и IsOpen
+    /// не меняются — Esc-меню остаётся открытым).</summary>
+    public void OpenMainMenu()
+    {
+        _root.Visible = true;
+    }
+
     /// <summary>Открыть дебаг-панель DebugLayer: найти слой в дереве и
     /// показать его (кнопка «Debug Mode» + панель) — тот же эффект, что
     /// F3 + клик.</summary>

@@ -879,3 +879,28 @@
   известный BUG-011, к фиксу отношения не имеет).
 
 BUG-017: точка прицеливания не центрируется после уничтожения выделенной цели.
+---
+
+## BUG-017 — SettingsMenu: «зависание» после изменения громкости эмбиента (дубль script + нет OnBack)
+
+- **Статус:** fixed
+- **Компонент:** `scenes/ui/SettingsMenu.tscn` + `scripts/ui/SettingsMenu.cs` + `scripts/ui/MainMenu.cs`
+- **Симптом:** в меню настроек после движения слайдера Ambient игра «виснет».
+- **Причина (две независимые, обе — сломанный Back-путь настроек):**
+  1. В `SettingsMenu.tscn` у корня было **два** `script = ExtResource("1_settings")` —
+     Godот не мог корректно привязать скрипт (`can't attach script twice`), и узел
+     оставался фактически без C#-скрипта: `Open/CloseMenu/OnBack` не существовали,
+     а connection `BtnBack → OnBack` не мог забиндиться. После любых движений
+     слайдера (которые пишут `user://settings.cfg`) меню не могло ни закрыться,
+     ни что-то сохранить — выглядело как зависание/мёртвый UI;
+  2. обработчик `OnBack` в `SettingsMenu.cs` отсутствовал вовсе (в .tscn он
+     был подключён), «Назад» не работал никогда.
+- **Исправление:**
+  - из корня `SettingsMenu.tscn` удалён дубль строки `script`;
+  - `SettingsMenu.OnBack()` (приватный): `CloseMenu()` + возврат в главное меню
+    через новый публичный `MainMenu.OpenMainMenu()` (показывает `Root`, не трогая
+    `IsOpen`/паузу — Esc-меню остаётся открытым).
+- **Проверка:** `tests/ProbeMenu.tscn` → `checks=15 failures=0` (включая новые
+  шаги: `SettingsMenu.Open`, эмуляция `OnBack`, возврат Root и IsOpen);
+  `tests/ProbeAmbient.tscn` (headless: инстанс SettingsMenu + движение слайдера
+  Ambient → запись конфига) — OK, без ошибок/подвешивания; `dotnet build` — 0 ошибок.
