@@ -350,7 +350,7 @@ public partial class Stage5Test
     private void CheckTeleportButtonServerOnly()
     {
         int before = DebugInfoBus.CountDebugButtons("Teleport to Docking Zone");
-        var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         Check(scene != null, "п.33: Ship.tscn загружается");
         if (scene == null) return;
         var ship = scene.Instantiate<Ship>();

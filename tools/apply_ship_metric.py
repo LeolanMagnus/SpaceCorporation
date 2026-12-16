@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E6: привести scenes/Ship.tscn к метрике корпуса/палубы курьера (B4).
+"""E6: привести scenes/ships/Ship.tscn к метрике корпуса/палубы курьера (B4).
 
 Метрика — одна для модели, каталога и сцены; числа берём из
 tools/blender_courier_build.py, приёмка — tools/glb_dump.py.
@@ -231,7 +231,7 @@ def main():
     # (проверка до записи: битую сцену не оставляем)
     open(TSCN, "w", encoding="utf-8", newline="").write(src)
 
-    print("applied metric to scenes/Ship.tscn")
+    print("applied metric to scenes/ships/Ship.tscn")
     print("  HullSize  = %s %s %s" % (g(2 * HX), g(2 * HY), g(2 * HZ)))
     print("  floor top = %s  ceiling bottom = %s  clear = %s"
           % (g(FLOOR_TOP), g(CEIL_Y - 0.05), g(CEIL_Y - 0.05 - FLOOR_TOP)))

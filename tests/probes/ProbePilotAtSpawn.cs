@@ -41,7 +41,7 @@ public partial class ProbePilotAtSpawn : Node
             if (a == "--host")
                 _hostMode = true;
 
-        var main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        var main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(main);
     }
 

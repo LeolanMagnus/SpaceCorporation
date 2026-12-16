@@ -10,7 +10,7 @@ func _ready() -> void:
 	# Окно нужно: в headless-режиме нет рендера. Прячем его, чтобы проба не
 	# мигала на экране.
 	get_window().hide()
-	var packed: PackedScene = load("res://scenes/Environment.tscn")
+	var packed: PackedScene = load("res://scenes/environment/Environment.tscn")
 	var env: Environment = packed.instantiate().find_child("WorldEnvironment", true, false).environment
 	var vp := SubViewport.new()
 	vp.size = Vector2i(640, 480)

@@ -15,7 +15,7 @@
 
 ### 1.0 Проект
 - Godot-.NET проект в корне: `project.godot`, `SpaceCorporation.csproj` (net8.0).
-- Стартовая сцена `scenes/Main.tscn` (корень `Node3D`). Изначально в ней лежали `WorldEnvironment`,
+- Стартовая сцена `scenes/main/Main.tscn` (корень `Node3D`). Изначально в ней лежали `WorldEnvironment`,
   `DirectionalLight3D`, `Camera3D`, стенд и корабль; на шаге 1.6 сцена переписана на инстансы
   отдельных сцен (см. ниже).
 - `dotnet build` проходит, сцена рендерится без ошибок в консоли.
@@ -27,7 +27,7 @@
 - `TestStand` (`StaticBody3D`, слой Station) — стенд для проверки коллизий до этапа 4.
 
 ### 1.2 DebugLayer — оболочка дебаг-UI
-- `scenes/DebugLayer.tscn` + `scripts/debug/DebugLayer.cs` (`CanvasLayer`, layer = 10).
+- `scenes/debug/DebugLayer.tscn` + `scripts/debug/DebugLayer.cs` (`CanvasLayer`, layer = 10).
 - **F3** показывает/скрывает кнопку «Debug Mode» (левый верхний угол, зелёный текст).
 - Клик по кнопке открывает/закрывает панель (`PanelContainer` фиксированной высоты 320×256).
 - `RegisterDebugButton(string label, Action callback)` — кнопка в один вызов; тестовая «Test»
@@ -67,7 +67,7 @@
   трогается только после снятия паузы — для теста тяги/инерции этапа 2 нужен живой мир.
 
 ### 1.5 Корабль + шина отладки
-- `Ship` (`scenes/Ship.tscn`: `RigidBody3D` + `BoxMesh` + `CollisionShape3D`, скрипт `scripts/core/Ship.cs`):
+- `Ship` (`scenes/ships/Ship.tscn`: `RigidBody3D` + `BoxMesh` + `CollisionShape3D`, скрипт `scripts/core/Ship.cs`):
   `GravityScale = 0`, `LinearDamp = 0`, `AngularDamp = 1.5`, слой Ship / маска Station+Target —
   висит в невесомости; в сцене уже есть узел `Muzzle` под лазеры этапа 3.
 - Кнопка «Nudge Ship» — пихает корабль импульсом, чтобы проверять невесомость глазами.
@@ -77,8 +77,8 @@
 ### 1.6 Главная сцена из импортированных сцен + крепление игрока
 - `Main.tscn` содержит **только инстансы**: `Environment`, `TestStand`, `Ship`, `Player`, `DebugLayer`.
   Камеры, света и геометрии в корне `Main` больше нет.
-- `scenes/Environment.tscn` — `WorldEnvironment` (процедурное небо) + `DirectionalLight3D`.
-- `scenes/Player.tscn` — `CharacterBody3D` (капсула 0.3/1.8) + `Body`/`CollisionShape3D` +
+- `scenes/environment/Environment.tscn` — `WorldEnvironment` (процедурное небо) + `DirectionalLight3D`.
+- `scenes/player/Player.tscn` — `CharacterBody3D` (капсула 0.3/1.8) + `Body`/`CollisionShape3D` +
   `CameraRig/Camera3D`. **Камера — потомок капсулы**, поэтому «привязана к игроку» без кода:
   куда капсула, туда и камера.
 - `scripts/core/AttachPoint.cs` — точка крепления: `Kind` (`Seat` / `Floor` / `Hatch`),
@@ -434,7 +434,7 @@ headless-экспорт сервера (это Этап 7, `prototype-plan.md:14
 
 **Что сделано:**
 
-- **Станция** — `scenes/Station.tscn`: корень `Station : StaticBody3D` (слой
+- **Станция** — `scenes/station/Station.tscn`: корень `Station : StaticBody3D` (слой
   `Station`, маска `Ship`), цилиндр r=60 м × h=40 м, огни-заглушки (`Enabled=false`),
   дочерние `StationState` (NetId/позиция/поворот/MaxHp — все `spawn=true`) и
   `DockingPoint : AttachPoint` (`Kind=Hatch`, закладка под Этап 5/6, логики притяжения нет).
@@ -1030,7 +1030,7 @@ Stage4 84/0, Stage5 139/0, Stage6 63/0, Stage7 153/0.
 План: `docs/weapon-aim-plan.md`.
 
 **Что сделано:**
-- **Отдельная сцена орудия** `scenes/WeaponTurret.tscn` + `WeaponTurret.cs`
+- **Отдельная сцена орудия** `scenes/interactables/WeaponTurret.tscn` + `WeaponTurret.cs`
   (Node3D-компонент): `Body` (башня, меш по умолчанию **синий** —
   `WeaponSpec.DefaultMeshColor`), `Pivot` (узел доворота), `Pivot/Barrel`
   (ствол вдоль -Z), `Pivot/Muzzle` (срез — начало трассера/хитскана). Материалы
@@ -1298,6 +1298,32 @@ U5 — повторный `Undock` no-op (позиция не тронута); U
 `checks/failures`, все зелёные кроме предсуществующего NetTest п.7
 («сервер довернул нос по lookYaw 0,000 → −0,073» — воспроизводится на чистом
 HEAD без правок фазы, кандидат починки отдельным фиксом).
+
+## Этап — Esc-меню, настройки громкости, папки сцен
+
+### Что сделано
+- **Сцены разложены по папкам** (`scenes/main|environment|ships|station|player|target|
+  world|interactables|ui|debug/`); пути во всех `.tscn/.tres/.cs/.gd/.py` поправлены
+  скриптом `tools/reorganize_scenes.py` (документы не тронуты). Карта сцен — в `AGENTS.md`.
+- **Esc-меню паузы** `scenes/ui/MainMenu.tscn` + `scripts/ui/MainMenu.cs` (инстанс в
+  `Main.tscn`): кнопки «Debug» (закрывает меню и открывает панель дебага через
+  `DebugLayer.OpenFromMenu()` — слой добавлен в группу `debug_layer`), «Настройки»,
+  «Продолжить». Esc (`ui_cancel`, добавлен в InputOfAction) закрывает сначала вложенные
+  настройки, потом само меню. Собственная пауза ставится и снимается меню само
+  (чужую — дебаг-слой — не трогает, см. контракт этапа 1).
+- **Настройки громкости** `scenes/ui/SettingsMenu.tscn` + `scripts/ui/SettingsMenu.cs`:
+  слайдеры Master / SFX / Engines / Ambient (шины `default_bus_layout.tres`, −50…+6 дБ).
+  Значения сохраняются в `user://settings.cfg` (секция `audio`) и применяются при старте
+  через `SettingsMenu.ApplySavedVolumes()` (вызывается из `MainMenu._Ready`). Громкость
+  плеера эмбиента — отдельная ручка `AudioManager.AmbientPlayerVolumeDb` (ключ
+  `ambient-player`); подпись слайдера Ambient показывает итог (шина + плеер).
+- **Тест** `tests/ProbeMenu.tscn` (11 проверок: структура сцен, IsOpen/пауза, чтение шин,
+  устойчивость ApplySavedVolumes). Stage1Test (134) — зелёный после переноса сцен.
+
+**Примечание окружению:** в этом shell-окружении экспортирована переменная
+`CustomAfterMicrosoftCommonTargets` на битый targets расширения VS Code — `dotnet build`
+падает с MSB4062; собирать так:
+`CustomAfterMicrosoftCommonTargets= dotnet build`.
 
 ## Как запустить и проверить
 

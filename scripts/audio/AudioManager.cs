@@ -30,6 +30,19 @@ public partial class AudioManager : Node
     // ── Фоновый эмбиент (один неновозиционный поток на всё приложение) ─────
     private AudioStreamPlayer _ambientPlayer;
 
+    /// <summary>Громкость именно плеера эмбиента (шина Ambient — отдельная ручка
+    /// в настройках). Сохраняется в user://settings.cfg секция audio, ключ
+    /// «ambient-player» — см. SettingsMenu.ApplySavedVolumes.</summary>
+    public float AmbientPlayerVolumeDb { get; set; } = -2.0f;
+
+    /// <summary>Применить текущую AmbientPlayerVolumeDb к плееру (после записи
+    /// из меню на лету).</summary>
+    public void SaveAmbientSettings()
+    {
+        if (_ambientPlayer != null)
+            _ambientPlayer.VolumeDb = AmbientPlayerVolumeDb;
+    }
+
     // ── Пул 3D-проигрывателей одноразовых SFX ──────────────────────────────
     private const int PoolSize = 8;
     /// <summary>3D-корень пула SFX. AudioStreamPlayer3D обязан стоять в
@@ -58,7 +71,7 @@ public partial class AudioManager : Node
         EngineLoop = LoadStream("engine_loop.wav", loop: true);
         RcsLoop = LoadStream("rcs_loop.wav", loop: true);
 
-        _ambientPlayer = new AudioStreamPlayer { Bus = "Ambient", VolumeDb = -2.0f };
+        _ambientPlayer = new AudioStreamPlayer { Bus = "Ambient", VolumeDb = AmbientPlayerVolumeDb };
         AddChild(_ambientPlayer);
         if (Ambient != null)
         {

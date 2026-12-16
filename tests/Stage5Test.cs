@@ -60,8 +60,8 @@ public partial class Stage5Test : Node
 
         // Страховка от «пустой .tres» (§3.1): печатаем пути обоих конфигов при
         // старте, чтобы «огни не загораются» было видно сразу в логе.
-        DumpReplicationConfig("res://scenes/StationReplication.tres");
-        DumpReplicationConfig("res://scenes/ShipReplication.tres");
+        DumpReplicationConfig("res://scenes/station/StationReplication.tres");
+        DumpReplicationConfig("res://scenes/ships/ShipReplication.tres");
     }
 
     public override void _PhysicsProcess(double delta)

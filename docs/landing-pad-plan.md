@@ -21,7 +21,7 @@
   остаются ядром), `scripts/entities/Ship.Docking.cs` (пружины/фазы/RPC —
   остаются на корабле), `Station.cs` (точка стыка + огни — переезжают на
   площадку). Курьер: корпус 2×1×4 (Ship.tscn) → площадка S = **4.8×4.8 м**.
-- [x] 2. Новая сцена `scenes/LandingPad.tscn` «ПОСАДОЧНАЯ ПЛОЩАДКА S»:
+- [x] 2. Новая сцена `scenes/world/LandingPad.tscn` «ПОСАДОЧНАЯ ПЛОЩАДКА S»:
   плоский квадратный pad 4.8×4.8 (на 20% больше курьера), коллайдер,
   точка зависания `DockingPoint` (AttachPoint), детектор `LandingZone`
   (Area3D над площадкой, слой DockingZone, маска Ship), маяк `DockBeacon`.

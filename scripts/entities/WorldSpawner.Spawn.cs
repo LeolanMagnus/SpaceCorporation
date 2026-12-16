@@ -85,10 +85,10 @@ public partial class WorldSpawner : Node3D
                            "клиент получает станцию спавн-снимком.");
             return null;
         }
-        var scene = GD.Load<PackedScene>("res://scenes/Station.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/station/Station.tscn");
         if (scene == null)
         {
-            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/Station.tscn");
+            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/station/Station.tscn");
             return null;
         }
         var body = scene.Instantiate<Station>();
@@ -212,10 +212,10 @@ public partial class WorldSpawner : Node3D
                            "авторитету (§3.2, В17).");
             return null;
         }
-        var scene = GD.Load<PackedScene>("res://scenes/Target.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/target/Target.tscn");
         if (scene == null)
         {
-            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/Target.tscn");
+            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/target/Target.tscn");
             return null;
         }
         var body = scene.Instantiate<RigidBody3D>();
@@ -282,10 +282,10 @@ public partial class WorldSpawner : Node3D
     public Player? SpawnPlayerAt(string playerKey, int peerId, Vector3? position = null,
                                  bool hasRotation = false, Basis rotation = default)
     {
-        var scene = GD.Load<PackedScene>("res://scenes/Player.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/player/Player.tscn");
         if (scene == null)
         {
-            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/Player.tscn");
+            GD.PushError("WorldSpawner: не удалось загрузить res://scenes/player/Player.tscn");
             return null;
         }
         var player = scene.Instantiate<Player>();

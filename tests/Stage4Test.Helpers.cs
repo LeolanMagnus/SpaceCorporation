@@ -30,8 +30,8 @@ public partial class Stage4Test
     /// StaticBody3D-подкласс Station с дочерним StationState.</summary>
     private void CheckStationScene()
     {
-        var scene = GD.Load<PackedScene>("res://scenes/Station.tscn");
-        Check(scene != null, "п.1: res://scenes/Station.tscn загружается");
+        var scene = GD.Load<PackedScene>("res://scenes/station/Station.tscn");
+        Check(scene != null, "п.1: res://scenes/station/Station.tscn загружается");
         if (scene == null) return;
         var body = scene.Instantiate();
         Check(body is Station, $"п.1: корень сцены — Station (получено {body?.GetType().Name})");
@@ -94,7 +94,7 @@ public partial class Stage4Test
     /// (поздно зашедший пир обязан увидеть id и позу).</summary>
     private void CheckStationSpawnConfig()
     {
-        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/StationReplication.tres");
+        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/station/StationReplication.tres");
         Check(cfg != null, "п.6: StationReplication.tres загружается (ловушка пустого ресурса)");
         if (cfg == null) return;
         var idPath = new NodePath("StationState:StationNetId");
@@ -160,7 +160,7 @@ public partial class Stage4Test
     /// пяти свойств OnChange + spawn=true (ловушка стадии 1 — пустой ресурс).</summary>
     private void CheckHealthReplicationConfig()
     {
-        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/ShipHealthReplication.tres");
+        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/ships/ShipHealthReplication.tres");
         Check(cfg != null, "п.9: ShipHealthReplication.tres загружается");
         if (cfg == null) return;
         Check(cfg.GetProperties().Count >= 5, $"п.9: в конфиге >= 5 свойств (получено {cfg.GetProperties().Count})");
@@ -317,7 +317,7 @@ public partial class Stage4Test
     {
         int godBefore = DebugInfoBus.CountDebugButtons("Toggle God Mode");
         int interpBefore = DebugInfoBus.CountDebugButtons("Toggle Interpolation");
-        var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         Check(scene != null, "п.23: Ship.tscn загружается");
         if (scene == null) return;
         var ship = scene.Instantiate<Ship>();
@@ -354,7 +354,7 @@ public partial class Stage4Test
         Check(h.GodMode, "п.24: серверный SetGodModeServerOnly(true) поставил GodMode");
         // Отказ на не-авторитете: вызов серверного метода с ролью клиента не пишет.
         _godShip!.TestSimulateAuthorityOwnerForTest(999);
-        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/ShipHealthReplication.tres");
+        var cfg = GD.Load<SceneReplicationConfig>("res://scenes/ships/ShipHealthReplication.tres");
         Check(cfg != null &&
               cfg.PropertyGetReplicationMode(new NodePath("ShipHealthState:GodMode"))
                   == SceneReplicationConfig.ReplicationMode.OnChange &&

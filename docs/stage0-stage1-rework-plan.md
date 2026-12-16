@@ -18,9 +18,9 @@
 | `scripts/core/AttachPoint.cs` | есть (стадия 1), без сети |
 | `scripts/core/Player.cs` | есть (стадия 1), без сети |
 | `scenes/Net/` | **нет папки** |
-| `scenes/Ship.tscn` | `Hull (MeshInstance3D)` + 1 коллайдер (`BoxShape3D`) + `Muzzle` + 1 точка `Seat`, без `MultiplayerSynchronizer` |
-| `scenes/Main.tscn` | `Main` + `Environment` + `Player` + `DebugLayer`, без `Net` |
-| `project.godot` | `[network]` отсутствует; `[physics]` — только `3d/default_gravity=0.0` (физ.тик — значение по умолчанию 60, явно не задан); `main_scene = scenes/Main.tscn` |
+| `scenes/ships/Ship.tscn` | `Hull (MeshInstance3D)` + 1 коллайдер (`BoxShape3D`) + `Muzzle` + 1 точка `Seat`, без `MultiplayerSynchronizer` |
+| `scenes/main/Main.tscn` | `Main` + `Environment` + `Player` + `DebugLayer`, без `Net` |
+| `project.godot` | `[network]` отсутствует; `[physics]` — только `3d/default_gravity=0.0` (физ.тик — значение по умолчанию 60, явно не задан); `main_scene = scenes/main/Main.tscn` |
 
 ### 0.1 Статус выполнения шагов §3.10 (обновляется по мере выполнения)
 
@@ -443,7 +443,7 @@ Ctrl/Z/X/Q/E/огонь) + `Vector2 look` + `uint tick`. Никаких `float`-
   p.SetMultiplayerAuthority(peerId);`
   (`Node.SetMultiplayerAuthority(int authority, bool recursive = true)`);
 - `MultiplayerSpawner` (`SpawnPath = ../GameRoot`) с
-  `AddSpawnableScene("res://scenes/Player.tscn")` повторяет узел у всех пиров;
+  `AddSpawnableScene("res://scenes/player/Player.tscn")` повторяет узел у всех пиров;
 - сервер ставит стартовую позицию **до** `AddChild`, чтобы первый же снимок
   реплики был корректным;
 - кто зашёл в середине партии, получает полное состояние через спавн-данные
@@ -916,7 +916,7 @@ public partial class NetState : Node
 печатает ошибку в `DebugInfoBus`, потому что молча живущий корабль с нулевым
 адресом — это RPC, которые уходят в никуда (риск §3.11 п.15).
 
-### 3.3 `scenes/Ship.tscn` — `ShipHull`, `NetState`, `MultiplayerSynchronizer`
+### 3.3 `scenes/ships/Ship.tscn` — `ShipHull`, `NetState`, `MultiplayerSynchronizer`
 
 Сейчас: `Ship(RigidBody3D)` → `Hull (MeshInstance3D)`, `CollisionShape3D`,
 `Muzzle (Node3D)`, `AttachPoints/Seat (Node3D + AttachPoint.cs)`. Целевая
@@ -1121,7 +1121,7 @@ assert'ом в `tests/NetTest.tscn` (§3.9 п.11), потому что при В
    `Ship.PilotPeerId`, которое ведёт сервер при тех же вызовах: обход дерева в
    момент `PeerDisconnected` уже может не содержать узел игрока.
 
-### 3.6 `scenes/Main.tscn` — состав сцены меняется
+### 3.6 `scenes/main/Main.tscn` — состав сцены меняется
 
 Целевая структура:
 
@@ -1152,8 +1152,8 @@ GameRoot
 
 `Player` и `Ship` из `Main.tscn` **убираются**: их создаёт сервер (при подключении
 пира — игрока, при старте мира — корабль) и повторяет `MultiplayerSpawner` через
-`AddSpawnableScene("res://scenes/Player.tscn")` /
-`AddSpawnableScene("res://scenes/Ship.tscn")`. Иначе у каждого процесса свой
+`AddSpawnableScene("res://scenes/player/Player.tscn")` /
+`AddSpawnableScene("res://scenes/ships/Ship.tscn")`. Иначе у каждого процесса свой
 корабль со своим `InstanceId`, и `Synchronizer` не знает, куда класть реплику.
 
 В offline (тесты стадии 1) игрок и корабль создаются тем же путём — через
@@ -1201,7 +1201,7 @@ int)` (имя параметра-типа — `PhysicsShapeQueryParameters3D`, �
 `SpawnPoints` обязан существовать, потому что именно сервер выбирает позицию
 (§2.4).
 
-### 3.7 `scripts/debug/DebugLayer.cs` + `scenes/DebugLayer.tscn` — кнопки сети
+### 3.7 `scripts/debug/DebugLayer.cs` + `scenes/debug/DebugLayer.tscn` — кнопки сети
 
 Механику UI менять не нужно: кнопки уже идут через очередь
 `DebugInfoBus.RegisterDebugButton`. Добавить три: `Start Server` →
@@ -1257,7 +1257,7 @@ listen-server в проекте нет (§4 В1), и слово «host» в эт
 | assert | сейчас | станет |
 |---|---|---|
 | `Player присутствует в Main` | `Main/Player` | `GameRoot/Player` (после спавна) |
-| `SceneFilePath == res://scenes/Player.tscn` | ок | без изменений |
+| `SceneFilePath == res://scenes/player/Player.tscn` | ок | без изменений |
 | `камера игрока — активная (Current)` | `cam.Current` | без изменений (в offline игрок локальный) |
 | `Ship (RigidBody3D) присутствует в Main` | `Main/Ship` | `GameRoot/Ship` (после спавна, §4 В4=B) |
 | `Ship/Hull` — `MeshInstance3D` | под телом | `GameRoot/Ship/ShipHull/Hull` |
@@ -1784,7 +1784,7 @@ handle nodes according to visibility of synchronizers»), а `SetMultiplayerAuth
 пира, которому видимость сняли), а корабль — не удаляемый узел. С учётом В3=B это
 не аргумент за A, а запрет: авторитет меняем только своим RPC и только
 рекурсивно, видимость к кораблям не трогаем (§4 В4 п.1).
-**Решение:** **B** — `Ship` живёт в отдельной сцене (`scenes/Ship.tscn`) и спавнится
+**Решение:** **B** — `Ship` живёт в отдельной сцене (`scenes/ships/Ship.tscn`) и спавнится
 сервером через `MultiplayerSpawner`. Статичного узла `Ship` в `Main.tscn` не будет.
 
 Причина не в удобстве, а в требовании геймплея: игрок умеет **менять корабли,

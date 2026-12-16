@@ -68,14 +68,14 @@ public partial class DeckHudTest : Node
 
     private void BuildWorld()
     {
-        _ship = ((PackedScene)GD.Load("res://scenes/Ship.tscn")).Instantiate<Ship>();
+        _ship = ((PackedScene)GD.Load("res://scenes/ships/Ship.tscn")).Instantiate<Ship>();
         _ship.Name = "TestShip";
         _ship.Freeze = true;
         _ship.FreezeMode = RigidBody3D.FreezeModeEnum.Static;
         _world.AddChild(_ship);
         _ship.ShipTestSetType(ShipType.Courier);
 
-        _player = ((PackedScene)GD.Load("res://scenes/Player.tscn")).Instantiate<Player>();
+        _player = ((PackedScene)GD.Load("res://scenes/player/Player.tscn")).Instantiate<Player>();
         _player.Name = "TestPlayer";
         _world.AddChild(_player);
     }
@@ -170,7 +170,7 @@ public partial class DeckHudTest : Node
 
     private void H5()
     {
-        var station = ((PackedScene)GD.Load("res://scenes/Station.tscn")).Instantiate<Node3D>();
+        var station = ((PackedScene)GD.Load("res://scenes/station/Station.tscn")).Instantiate<Node3D>();
         station.Name = "TestStation";
         station.Position = new Vector3(0f, 40f, 0f);
         _world.AddChild(station);

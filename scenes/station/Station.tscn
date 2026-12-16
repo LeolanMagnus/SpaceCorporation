@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c7ypl6lalbt06" path="res://scripts/entities/Station.cs" id="1_station"]
 [ext_resource type="Script" uid="uid://dhexmfk5ftgnr" path="res://scripts/entities/StationState.cs" id="2_stationstate"]
-[ext_resource type="SceneReplicationConfig" path="res://scenes/StationReplication.tres" id="4_replcfg"]
-[ext_resource type="PackedScene" path="res://scenes/LandingPad.tscn" id="5_landingpad"]
+[ext_resource type="SceneReplicationConfig" path="res://scenes/station/StationReplication.tres" id="4_replcfg"]
+[ext_resource type="PackedScene" path="res://scenes/world/LandingPad.tscn" id="5_landingpad"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_station"]
 height = 40.0

@@ -5,7 +5,7 @@ extends Node
 func _ready() -> void:
 	var win := get_window()
 	print("WINDOW size=", win.size)
-	var layer: CanvasLayer = load("res://scenes/DebugLayer.tscn").instantiate()
+	var layer: CanvasLayer = load("res://scenes/debug/DebugLayer.tscn").instantiate()
 	add_child(layer)
 	await get_tree().process_frame
 	layer.ToggleDebugMode()

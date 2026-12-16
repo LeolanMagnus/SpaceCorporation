@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://tests/Stage5Test.cs" id="1_test"]
-[ext_resource type="PackedScene" path="res://scenes/Main.tscn" id="2_main"]
+[ext_resource type="PackedScene" path="res://scenes/main/Main.tscn" id="2_main"]
 
 ; Тест стадии 5 (Этап 5, В20): стыковка с серверной авторитетностью. Корень —
 ; Node, как в Stage4Test/NetTest: миру нужен реальный физический шаг и 3D-поддерево

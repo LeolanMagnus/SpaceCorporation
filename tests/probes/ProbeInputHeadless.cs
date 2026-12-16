@@ -34,7 +34,7 @@ public partial class ProbeInputHeadless : Node3D
     {
         GD.Print("=== ProbeInputHeadless ===");
 
-        var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         GD.Print($"Ship.tscn загружен: {scene != null}");
         _ship = (Ship)scene.Instantiate();
         _ship.Name = "ProbeShip";

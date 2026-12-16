@@ -23,7 +23,7 @@ public partial class ProbeChaseAim : Node3D
     {
         GD.Print("=== ProbeChaseAim ===");
 
-        var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (scene == null)
         {
             GD.PrintErr("Ship.tscn не загрузился");

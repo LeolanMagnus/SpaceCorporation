@@ -172,7 +172,7 @@ public static class FlightModel
 не является — сервер (`1`) им является, — и `Synchronizer` сам рассылает `NetState`
 всем остальным, включая пилота. Конфиг уже покрывает нужные свойства:
 `NetPosition`, `NetRotation`, `NetLinearVelocity`, `NetAngularVelocity`, `SimTick`
-(`scenes/ShipReplication.tres`, все `spawn = true`, `replication_mode = 2` = OnChange).
+(`scenes/ships/ShipReplication.tres`, все `spawn = true`, `replication_mode = 2` = OnChange).
 
 Следовательно, **отдельного `RpcShipSnapshot` в этой стадии нет**: серверный эталон
 для реконсиляции — это те же реплики `NetState`, что получает пилот. Экономим и код,

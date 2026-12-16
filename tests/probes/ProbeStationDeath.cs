@@ -34,7 +34,7 @@ public partial class ProbeStationDeath : Node3D
         AddChild(_station);
         GD.Print($"  station id = {_station.State?.StationNetId ?? -1}");
 
-        var shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (shipScene == null)
         {
             GD.PrintErr("Ship.tscn не загрузился");

@@ -70,7 +70,7 @@ public partial class HabDeckTest : Node
     // ─────────────────────────────────────────────────────────────────────
     private void BuildWorld()
     {
-        _ship = ((PackedScene)GD.Load("res://scenes/Ship.tscn")).Instantiate<Ship>();
+        _ship = ((PackedScene)GD.Load("res://scenes/ships/Ship.tscn")).Instantiate<Ship>();
         _ship.Name = "TestShip";
         _ship.Freeze = true;
         _ship.FreezeMode = RigidBody3D.FreezeModeEnum.Static;
@@ -89,7 +89,7 @@ public partial class HabDeckTest : Node
         });
         _world.AddChild(_wall);
 
-        _player = ((PackedScene)GD.Load("res://scenes/Player.tscn"))
+        _player = ((PackedScene)GD.Load("res://scenes/player/Player.tscn"))
             .Instantiate<Player>();
         _player.Name = "TestPlayer";
         _player.AutoAttachOnSpawn = false;
@@ -131,9 +131,10 @@ public partial class HabDeckTest : Node
         uint mask = _player.ClipTestMask();
         Check("п.0.1: маска капсулы включает Ship",
               (mask & CollisionLayers.Ship) != 0);
-        Check("п.0.1: база-маска = Station|Target|Ship",
+        Check("п.0.1: база-маска = Station|Target|Ship|Deck",
               _player.ClipTestBaseMask()
-              == (CollisionLayers.Station | CollisionLayers.Target | CollisionLayers.Ship));
+              == (CollisionLayers.Station | CollisionLayers.Target | CollisionLayers.Ship
+                  | CollisionLayers.Deck));
         Check("п.0.1: в свободном режиме исключений нет",
               _player.ClipTestCount() == 0);
     }

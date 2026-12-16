@@ -3,7 +3,7 @@ extends SceneTree
 # Разведка API MultiplayerSynchronizer / SceneReplicationConfig в Godot 4.7:
 # какие методы есть для visibility-фильтров и как читаются spawn-флаги конфига.
 func _init() -> void:
-	var res := load("res://scenes/Ship.tscn")
+	var res := load("res://scenes/ships/Ship.tscn")
 	var ship = res.instantiate()
 	get_root().add_child(ship)
 	var sync: MultiplayerSynchronizer = ship.get_node("Synchronizer")

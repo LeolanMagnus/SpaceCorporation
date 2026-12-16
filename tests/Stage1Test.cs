@@ -64,13 +64,13 @@ public partial class Stage1Test : Node
         var stand = main.GetNodeOrNull<StaticBody3D>("TestStand");
         Check(stand != null && stand.CollisionLayer == CollisionLayers.Station,
               "TestStand — StaticBody3D на слое Station");
-        Check(stand != null && stand.SceneFilePath == "res://scenes/TestStand.tscn",
+        Check(stand != null && stand.SceneFilePath == "res://scenes/environment/TestStand.tscn",
               $"TestStand — инстан сцены TestStand.tscn (получено {stand?.SceneFilePath})");
 
         // --- шаг 1.6: Main.tscn собрана только из импортированных сцен
-        Check(main.GetNodeOrNull<Node>("Environment")?.SceneFilePath == "res://scenes/Environment.tscn",
+        Check(main.GetNodeOrNull<Node>("Environment")?.SceneFilePath == "res://scenes/environment/Environment.tscn",
               "Environment — инстан сцены Environment.tscn");
-        Check(main.GetNodeOrNull<Node>("DebugLayer")?.SceneFilePath == "res://scenes/DebugLayer.tscn",
+        Check(main.GetNodeOrNull<Node>("DebugLayer")?.SceneFilePath == "res://scenes/debug/DebugLayer.tscn",
               "DebugLayer — инстан сцены DebugLayer.tscn");
         Check(main.GetNodeOrNull<Camera3D>("Camera3D") == null &&
               main.GetNodeOrNull<DirectionalLight3D>("DirectionalLight3D") == null,
@@ -101,7 +101,7 @@ public partial class Stage1Test : Node
         Check(_player != null, "Player заспавнен в GameRoot");
         if (_player != null)
         {
-            Check(_player.SceneFilePath == "res://scenes/Player.tscn",
+            Check(_player.SceneFilePath == "res://scenes/player/Player.tscn",
                   $"Player — инстан сцены Player.tscn (получено {_player.SceneFilePath})");
             Check(_player is CharacterBody3D, "Player — CharacterBody3D (капсула)");
             var cam = _player.GetActiveCamera();
@@ -113,8 +113,8 @@ public partial class Stage1Test : Node
             Check(_player.CollisionLayer == CollisionLayers.Character,
                   $"Player: слой Character (получено {_player.CollisionLayer})");
             Check(_player.CollisionMask == (CollisionLayers.Station | CollisionLayers.Target
-                                           | CollisionLayers.Ship),
-                  $"Player: маска Station|Target|Ship (HABDECK шаг 0: мягкие стены; " +
+                                           | CollisionLayers.Ship | CollisionLayers.Deck),
+                  $"Player: маска Station|Target|Ship|Deck (HABDECK шаг 0 + фикс шлюза; " +
                   $"получено {_player.CollisionMask})");
         }
 
@@ -123,7 +123,7 @@ public partial class Stage1Test : Node
         Check(_ship != null, "Ship (RigidBody3D) заспавнен в GameRoot");
         if (_ship != null)
         {
-            Check(_ship.SceneFilePath == "res://scenes/Ship.tscn",
+            Check(_ship.SceneFilePath == "res://scenes/ships/Ship.tscn",
                   $"Ship — инстан сцены Ship.tscn (получено {_ship.SceneFilePath})");
             Check(Mathf.IsZeroApprox(_ship.GravityScale), "Ship: gravity_scale = 0");
             Check(Mathf.IsZeroApprox(_ship.LinearDamp), "Ship: linear_damp = 0");

@@ -359,15 +359,15 @@ public static class ShipStatCatalog
             : Specs[(int)DefaultType];
 
     /// <summary>Путь сцены корабля данного типа (res://, без .tscn): у каждого
-    /// типа своя сцена-наследник scenes/Ship.tscn (ShipHauler.tscn,
+    /// типа своя сцена-наследник scenes/ships/Ship.tscn (ShipHauler.tscn,
     /// ShipContainerFreighter.tscn). Источник пути для спавна (WorldSpawner) и
     /// для MultiplayerSpawner — чтобы пир получил ту же сцену, что и авторитет.
     /// Новый тип = новая запись здесь (+ сцена в scenes/).</summary>
     public static string ScenePath(ShipType type) => type switch
     {
-        ShipType.Hauler => "res://scenes/ShipHauler.tscn",
-        ShipType.ContainerFreighter => "res://scenes/ShipContainerFreighter.tscn",
-        _ => "res://scenes/Ship.tscn",
+        ShipType.Hauler => "res://scenes/ships/ShipHauler.tscn",
+        ShipType.ContainerFreighter => "res://scenes/ships/ShipContainerFreighter.tscn",
+        _ => "res://scenes/ships/Ship.tscn",
     };
 
     /// <summary>Все сцены-типы каталога (для AddSpawnableScene): уникальные

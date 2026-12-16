@@ -26,13 +26,13 @@ public partial class DeckProbe : Node3D
 
     public override void _Ready()
     {
-        _ship = ((PackedScene)GD.Load("res://scenes/Ship.tscn")).Instantiate<Ship>();
+        _ship = ((PackedScene)GD.Load("res://scenes/ships/Ship.tscn")).Instantiate<Ship>();
         _ship.Name = "ProbeShip";
         _ship.Freeze = true;
         _ship.FreezeMode = RigidBody3D.FreezeModeEnum.Static;
         AddChild(_ship);
 
-        _player = ((PackedScene)GD.Load("res://scenes/Player.tscn")).Instantiate<Player>();
+        _player = ((PackedScene)GD.Load("res://scenes/player/Player.tscn")).Instantiate<Player>();
         _player.Name = "ProbePlayer";
         _player.AutoAttachOnSpawn = false;
         AddChild(_player);

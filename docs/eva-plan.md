@@ -136,7 +136,7 @@ Stage3Test 78, Stage4Test 84, Stage5Test 138, NetTest 123, LiquidSpaceTest 39 =
 ## 2. Термины и константы, которые вводит стадия
 
 Рост игрока: капсула `CapsuleShape3D height = 1.8`, `radius = 0.3`
-(`scenes/Player.tscn`) ⇒ `Player.CapsuleHeight = 1.8f` (`Player.cs:24`).
+(`scenes/player/Player.tscn`) ⇒ `Player.CapsuleHeight = 1.8f` (`Player.cs:24`).
 
 ```
 // --- скафандр: движение ---

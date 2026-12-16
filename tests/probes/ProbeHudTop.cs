@@ -33,7 +33,7 @@ public partial class ProbeHudTop : Node
     public override void _Ready()
     {
         GetWindow().Size = new Vector2I(1152, 648);
-        _main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        _main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(_main);
     }
 

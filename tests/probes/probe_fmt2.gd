@@ -2,7 +2,7 @@ extends SceneTree
 
 # Проверка исправленного ShipReplication.tres: 6 свойств с корректными spawn/mode.
 func _init() -> void:
-	var cfg := load("res://scenes/ShipReplication.tres") as SceneReplicationConfig
+	var cfg := load("res://scenes/ships/ShipReplication.tres") as SceneReplicationConfig
 	var props: Array = cfg.get_properties()
 	print("count=", props.size())
 	for p in props:

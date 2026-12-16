@@ -1,16 +1,20 @@
 [gd_scene format=3 uid="uid://bebrkttc52s6r"]
 
 [ext_resource type="Script" uid="uid://bjgwx1u5h7csa" path="res://scripts/entities/Airlock.cs" id="1_airlock"]
-[ext_resource type="PackedScene" path="res://scenes/Door.tscn" id="2_door"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/Door.tscn" id="2_door"]
 [ext_resource type="Script" uid="uid://om57jk7hwrnu" path="res://scripts/entities/AttachPoint.cs" id="3_attach"]
-[ext_resource type="Script" uid="uid://7oa5plub18sh" path="res://scripts/ui/InteractPanel.cs" id="4_panel"]
-[ext_resource type="Script" uid="uid://b1n7bt34ky8uw" path="res://scripts/ui/PanelButton.cs" id="5_button"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PanelButton.tscn" id="4_btn"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/InteractPanel.tscn" id="5_panel"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(1.2, 0.1, 1.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(1.2, 0.1, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_door_ext"]
+albedo_color = Color(0.15, 0.8, 0.25, 1)
+roughness = 0.5
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_side"]
 size = Vector3(0.1, 2.2, 1.2)
@@ -120,6 +124,9 @@ shape = SubResource("BoxShape3D_endsill")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.55)
 SlideDistance = 1.3
 
+[node name="Mesh" parent="DoorExternal" index="2"]
+material_override = SubResource("Mat_door_ext")
+
 [node name="DoorInternal" parent="." unique_id=406661177 instance=ExtResource("2_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.55)
 SlideDir = Vector3(-1, 0, 0)
@@ -132,31 +139,24 @@ Kind = 2
 PlayerOffset = Vector3(0, 0.4, 0)
 NetId = 1
 
-[node name="ExternalPanel" type="Node3D" parent="." unique_id=1388464449]
+[node name="ExternalPanel" parent="." unique_id=1388464449 instance=ExtResource("5_panel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, 0.7182789)
-script = ExtResource("4_panel")
 
-[node name="Button1" type="Area3D" parent="ExternalPanel" unique_id=2116508100]
-script = ExtResource("5_button")
+[node name="Button1" parent="ExternalPanel" unique_id=2116508100 instance=ExtResource("4_btn")]
 Text = "Открыть наружный люк"
 
-[node name="InternalPanel" type="Node3D" parent="." unique_id=1869345949]
+[node name="InternalPanel" parent="." unique_id=1869345949 instance=ExtResource("5_panel")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.1, -0.49)
-script = ExtResource("4_panel")
 
-[node name="Button1" type="Area3D" parent="InternalPanel" unique_id=1247869208]
-script = ExtResource("5_button")
+[node name="Button1" parent="InternalPanel" unique_id=1247869208 instance=ExtResource("4_btn")]
 Text = "Открыть внутренний люк"
 
-[node name="InsidePanel" type="Node3D" parent="." unique_id=114958945]
+[node name="InsidePanel" parent="." unique_id=114958945 instance=ExtResource("5_panel")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.39051214, 1.1, 0)
-script = ExtResource("4_panel")
 
-[node name="Button1" type="Area3D" parent="InsidePanel" unique_id=1965051837]
-script = ExtResource("5_button")
+[node name="Button1" parent="InsidePanel" unique_id=1965051837 instance=ExtResource("4_btn")]
 Text = "Внутренняя"
 
-[node name="Button2" type="Area3D" parent="InsidePanel" unique_id=1133488458]
+[node name="Button2" parent="InsidePanel" unique_id=1133488458 instance=ExtResource("4_btn")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
-script = ExtResource("5_button")
 Text = "Наружная"

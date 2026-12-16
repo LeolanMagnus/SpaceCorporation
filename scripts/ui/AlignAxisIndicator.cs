@@ -4,7 +4,7 @@ namespace SpaceCorporation;
 
 /// <summary>
 /// П12 (docs/landing-mechanic-plan.md): базовый класс индикатора одной оси
-/// выравнивания для сцены scenes/AlignOverlay.tscn. Каждая ось — свой узел
+/// выравнивания для сцены scenes/world/AlignOverlay.tscn. Каждая ось — свой узел
 /// сцены и свой скрипт-файл (OffsetIndicator / RollHorizon / AimDot), свой
 /// спрайт дизайнера ([Export] TexturePath: PNG в assets/ui/, пустой —
 /// code-drawn заглушка). shortcut: спрайт — статичная подложка оси,

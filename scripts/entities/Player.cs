@@ -4,7 +4,7 @@ using Godot;
 namespace SpaceCorporation;
 
 /// <summary>
-/// Игрок-персонаж: капсула + привязанная к ней камера (scenes/Player.tscn).
+/// Игрок-персонаж: капсула + привязанная к ней камера (scenes/player/Player.tscn).
 ///
 /// Ключевая механика задела на этап 6 — крепление к точкам (AttachPoint):
 ///   AttachTo(point) — игрок становится узлом точки крепления (кресло кабины,
@@ -21,7 +21,7 @@ namespace SpaceCorporation;
 /// </summary>
 public partial class Player : CharacterBody3D
 {
-    /// <summary>Высота капсулы (совпадает с CapsuleShape3D в scenes/Player.tscn).</summary>
+    /// <summary>Высота капсулы (совпадает с CapsuleShape3D в scenes/player/Player.tscn).</summary>
     public const float CapsuleHeight = 1.8f;
 
     [Export] public NodePath CameraRigPath { get; set; } = "CameraRig";
@@ -67,8 +67,13 @@ public partial class Player : CharacterBody3D
         // корабля) снимаются НЕ вычёркиванием слоя из маски, а пер-контекстными
         // исключениями коллизий: Player.Clip.cs (SetClipContext/RefreshClipContext).
         // Столкновения со станцией и мишенями — как раньше.
+        // Фикс «шлюз проницаем»: тела шлюза (коробка, двери) и палубы живут на
+        // слое Deck (256) — без него капсула в свободном полёте пролетала
+        // сквозь шлюз насквозь. В контекстах Seat/Boots своего корабля Clip-
+        // исключения (Player.Clip.cs) снимают ВСЁ дерево корабля, включая
+        // палубные тела шлюза, так что «мягкие стены» кабины не ломаются.
         _baseCollisionMask = CollisionLayers.Station | CollisionLayers.Target
-                             | CollisionLayers.Ship;
+                             | CollisionLayers.Ship | CollisionLayers.Deck;
         CollisionMask = _baseCollisionMask;
         MotionMode = MotionModeEnum.Grounded;
         UpDirection = Vector3.Up;

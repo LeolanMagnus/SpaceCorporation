@@ -106,7 +106,7 @@
 ## 3. Этапы реализации
 
 ### Этап H1 — каркас HUD-слоя (без данных)
-- `scenes/HudLayer.tscn` + `scripts/ui/HudLayer.cs : CanvasLayer`
+- `scenes/ui/HudLayer.tscn` + `scripts/ui/HudLayer.cs : CanvasLayer`
   (layer выше DebugLayer; `ProcessMode = Always` не нужен — HUD живёт на паузе
   только если задумано, по умолчанию Normal).
 - Слоты-заглушки: `Center/Crosshair`, `BottomLeft/StatusPanel`,

@@ -29,7 +29,7 @@
   - `ProcessPendingFires()` (:489): хитскан от `BeamOriginGlobal()` (= `_muzzle`
     GlobalPosition; `_muzzle = GetNodeOrNull("Muzzle")` Ship.cs:501) к принятой aimPoint.
   - `ShowAimingBeam(hitscanPoint)` (:794): цилиндр BeamVisual, белый материал (~:845).
-- `scenes/Ship.tscn`: `Muzzle` Node3D pos (0,0,-2) — дочка корабля. Ship.cs:166-169:
+- `scenes/ships/Ship.tscn`: `Muzzle` Node3D pos (0,0,-2) — дочка корабля. Ship.cs:166-169:
   при смене типа `muzzle.Position.z = -HullSize.Z*0.5`.
 - HUD: `scripts/ui/AimReticle.cs` (ShowAim, центр=Size/2, курсор=GetGlobalMousePosition,
   _Draw примитивами), `scripts/ui/HudLayer.cs:304` `_reticle.ShowAim = myShip!=null &&
@@ -47,7 +47,7 @@
 2. enum += `RedFiveDegTurret = 1`, `GreenFifteenDegTurret = 2` (в конец!).
    Параметры боя = копирка лазера (400 м, щит 10, корпус 20, энергия 10, 2/сек),
    5°/красный и 15°/зелёный.
-3. **Новая сцена `scenes/WeaponTurret.tscn`** + `scripts/entities/WeaponTurret.cs`
+3. **Новая сцена `scenes/interactables/WeaponTurret.tscn`** + `scripts/entities/WeaponTurret.cs`
    (Node3D-компонент): `Body` (MeshInstance3D, «башня», синий меш по умолчанию) →
    `Pivot` (Node3D, доворот ствола) → `Barrel` (MeshInstance3D, цилиндр вдоль -Z) +
    `Muzzle` (Node3D на срезе ствола). API:

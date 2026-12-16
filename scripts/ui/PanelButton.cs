@@ -14,7 +14,11 @@ public partial class PanelButton : Area3D
     /// <summary>Габарит «нарисованной» кнопки на сенсорной панели (ширина,
     /// высота, глубина). Визуал — подпись текста; физический хит — эта же
     /// форма. Подложка (<see cref="InteractPanel"/>) считается по ней.</summary>
-    public static readonly Vector3 FaceSize = new(0.36f, 0.26f, 0.06f);
+    public static readonly Vector3 FaceSize = new(0.12f, 0.19f, 0.06f);
+
+    // Диапазон кегля подписи для авто-подгонки под ширину кнопки.
+    private const int MaxLabelFont = 11;
+    private const int MinLabelFont = 4;
 
     /// <summary>«Кнопку нажали» (F под прицелом). Аргумент — имя узла кнопки.</summary>
     public event Action<PanelButton>? Activated;
@@ -64,8 +68,31 @@ public partial class PanelButton : Area3D
 
     /// <summary>Diegetic-облик: сенсорная «нарисованная» кнопка на единой
     /// подложке панели — светящаяся эмиссионная пластина с подписью
-    /// Label3D поверх. Никаких механических частей: нажатие — подсветка.</summary>
+    /// Label3D. ВЕСЬ визуал (`Screen`, `Label`, `RefuseLabel`, их стили и
+    /// материалы) живёт в сцене <c>scenes/interactables/PanelButton.tscn</c> — дизайнер
+    /// правит сцену; код только переиспользует узлы и меняет состояние
+    /// (текст/подсветка/отказ). Если сцена отсутствует (старый путь/тесты) —
+    /// визуал строится кодом (идемпотентно, как прежде).</summary>
     private void BuildVisual()
+    {
+        _screenMat = GetNodeOrNull<MeshInstance3D>("Screen")?.MaterialOverride as StandardMaterial3D;
+        _label = GetNodeOrNull<Label3D>("Label");
+        _refuseLabel = GetNodeOrNull<Label3D>("RefuseLabel");
+        if (_screenMat == null || _label == null || _refuseLabel == null)
+            BuildVisualCode();
+        // Текст из сцены (Export Text / Label.Text) — подгоняем кегль под
+        // ширину кнопки: длинные подписи не вылезают за экран.
+        if (_label != null && string.IsNullOrEmpty(_label.Text) && !string.IsNullOrEmpty(Text))
+            _label.Text = Text;
+        if (_label != null)
+            FitLabelFont(_label, _label.Text);
+        ApplyState();
+    }
+
+    /// <summary>Резервный путь без сцены (владелец собирает кнопки кодом):
+    /// экран, подпись и отказ строятся так же, как в сцене. Канонический
+    /// визуал — <c>scenes/interactables/PanelButton.tscn</c>.</summary>
+    private void BuildVisualCode()
     {
         // Экран: эмиссионная пластина «на поверхности» подложки.
         _screenMat = new StandardMaterial3D
@@ -115,7 +142,36 @@ public partial class PanelButton : Area3D
     public void SetText(string text)
     {
         Text = text;
-        if (_label != null) _label.Text = text;
+        if (_label != null)
+        {
+            _label.Text = text;
+            FitLabelFont(_label, text);
+        }
+    }
+
+    /// <summary>Авто-подгонка кегля подписи под ширину кнопки. У Label3D
+    /// в Godot 4 нет публичного GetTextSize, поэтому ширина строки
+    /// оценивается пропорционально числу символов (кириллица/латиница —
+    /// ~0.62 высоты глифа): кегль уменьшается (не ниже <see cref="MinLabelFont"/>),
+    /// пока оценка не влезет в FaceSize.X с полем. Точное измерение —
+    /// когдаLabel3D получит публичный API — не требуется: подписи кнопок
+    /// известны и подобраны.</summary>
+    private void FitLabelFont(Label3D label, string text)
+    {
+        if (string.IsNullOrEmpty(text))
+        {
+            label.FontSize = MaxLabelFont;
+            return;
+        }
+        // Символов в самой длинной строке (учитываем перенос Refuse'а).
+        int widest = 0;
+        foreach (var line in text.Split('\n'))
+            if (line.Length > widest) widest = line.Length;
+        int size = MaxLabelFont;
+        // Оценка ширины глифа: 0.62 * FontSize (пропорция Label3D-шрифта).
+        while (size > MinLabelFont && widest * 0.62f * size / 100f > FaceSize.X * 0.92f)
+            size--;
+        label.FontSize = Mathf.Max(size, MinLabelFont);
     }
 
     /// <summary>Доступность кнопки (владелец обновляет при смене состояния).</summary>
@@ -131,6 +187,7 @@ public partial class PanelButton : Area3D
     {
         if (_refuseLabel == null) return;
         _refuseLabel.Text = $"ОТКАЗАНО\n{reason}";
+        FitLabelFont(_refuseLabel, _refuseLabel.Text);
         _refuseLabel.Visible = true;
         _refuseUntil = (float)Time.GetTicksMsec() / 1000f + seconds;
         ApplyState();

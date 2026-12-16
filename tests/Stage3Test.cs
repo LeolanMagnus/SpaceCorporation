@@ -162,8 +162,8 @@ public partial class Stage3Test : Node
             // оставляя гейты «локальный пилот» и «взаимодействие».
             case Phase.P17Setup:
             {
-                var scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
-                Check(scene != null, "п.17: не загрузился scenes/Ship.tscn");
+                var scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
+                Check(scene != null, "п.17: не загрузился scenes/ships/Ship.tscn");
                 if (scene == null) { _phase = Phase.P16Spawn1; break; }
                 _pilotShip = scene.Instantiate<Ship>();
                 _pilotShip.Name = "P17Ship";
@@ -518,7 +518,7 @@ public partial class Stage3Test : Node
                 // фиксируется стендом §3.10.
                 _pilotShip.HitConfirmed -= _p24Listener!; // HP-счётчик больше не нужен
                 _p24Listener = null;
-                var tscn = GD.Load<PackedScene>("res://scenes/Target.tscn");
+                var tscn = GD.Load<PackedScene>("res://scenes/target/Target.tscn");
                 var inst = tscn?.Instantiate();
                 var sync = inst?.GetNodeOrNull<MultiplayerSynchronizer>("Synchronizer");
                 var cfg = sync?.ReplicationConfig;

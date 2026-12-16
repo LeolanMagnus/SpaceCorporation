@@ -71,14 +71,14 @@ public partial class WorldSpawner : Node3D
             // наследники ShipHauler.tscn / ShipContainerFreighter.tscn).
             foreach (string shipScene in ShipStatCatalog.ScenePaths())
                 _spawner.AddSpawnableScene(shipScene);
-            _spawner.AddSpawnableScene("res://scenes/Player.tscn");
+            _spawner.AddSpawnableScene("res://scenes/player/Player.tscn");
             // Учебная мишень (этап 3 §3.2): спавнит ТОЛЬКО сервер (кнопка Spawn
             // Target гейтится IsServer), спавнер повторяет её у всех пиров;
             // удаление тоже только сервером (QueueFree → спавнер сам удалит у пира).
-            _spawner.AddSpawnableScene("res://scenes/Target.tscn");
+            _spawner.AddSpawnableScene("res://scenes/target/Target.tscn");
             // Станция (Этап 4 §4.3): спавнит сервер при старте мира (SpawnWorld),
             // спавнер повторяет её у всех пиров, включая поздних (шаг 4.3, В19).
-            _spawner.AddSpawnableScene("res://scenes/Station.tscn");
+            _spawner.AddSpawnableScene("res://scenes/station/Station.tscn");
         }
         else
         {

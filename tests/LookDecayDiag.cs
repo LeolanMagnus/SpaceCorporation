@@ -9,7 +9,7 @@ public partial class LookDecayDiag : Node3D
     public override void _Ready()
     {
         float dt = FlightModel.FixedDt;
-        PackedScene scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        PackedScene scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         Ship s = scene.Instantiate<Ship>();
         AddChild(s);
         s.TestSetPilotForTest(1);

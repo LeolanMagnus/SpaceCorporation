@@ -75,7 +75,7 @@ public partial class PilotInputShimTest : Node3D
         // и позиционный look-канал был бы физически недоступен.
         GetWindow().Size = new Vector2I(1280, 720);
 
-        PackedScene? scene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        PackedScene? scene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (scene == null)
         {
             Check(false, "Ship.tscn не загрузился — шим нечего подставлять");

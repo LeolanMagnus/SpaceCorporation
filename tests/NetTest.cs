@@ -354,7 +354,7 @@ public partial class NetTest : Node
               $"H4: заспавненный корабль имеет фракцию Player (получено {ship.Net.FactionValue})");
         // Конфиг мишени (живой спавн мишени требует серверной роли — здесь
         // проверяем сам ресурс: путь с subname и транспорт spawn+OnChange).
-        var tcfg = GD.Load<SceneReplicationConfig>("res://scenes/TargetReplication.tres");
+        var tcfg = GD.Load<SceneReplicationConfig>("res://scenes/target/TargetReplication.tres");
         Check(tcfg != null, "H4: TargetReplication.tres грузится");
         if (tcfg != null)
         {

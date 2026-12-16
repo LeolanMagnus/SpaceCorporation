@@ -3,12 +3,12 @@
 [ext_resource type="Script" uid="uid://c4agxptd4h3ct" path="res://scripts/entities/Ship.cs" id="1_ship"]
 [ext_resource type="Script" uid="uid://bm332njgtxulv" path="res://scripts/net/NetState.cs" id="2_netstate"]
 [ext_resource type="Script" uid="uid://6dd4d87tobcw" path="res://scripts/entities/ShipHealthState.cs" id="3_health"]
-[ext_resource type="SceneReplicationConfig" path="res://scenes/ShipReplication.tres" id="5_replcfg"]
-[ext_resource type="SceneReplicationConfig" path="res://scenes/ShipHealthReplication.tres" id="6_healthcfg"]
-[ext_resource type="PackedScene" uid="uid://bebrkttc52s6r" path="res://scenes/Airlock.tscn" id="8_airlock"]
-[ext_resource type="PackedScene" uid="uid://cwpturret0aim" path="res://scenes/WeaponTurret.tscn" id="9_turret"]
-[ext_resource type="PackedScene" path="res://scenes/ControlPanel.tscn" id="10_panel"]
-[ext_resource type="PackedScene" path="res://scenes/Seat.tscn" id="12_seat"]
+[ext_resource type="SceneReplicationConfig" path="res://scenes/ships/ShipReplication.tres" id="5_replcfg"]
+[ext_resource type="SceneReplicationConfig" path="res://scenes/ships/ShipHealthReplication.tres" id="6_healthcfg"]
+[ext_resource type="PackedScene" uid="uid://bebrkttc52s6r" path="res://scenes/interactables/Airlock.tscn" id="8_airlock"]
+[ext_resource type="PackedScene" uid="uid://cwpturret0aim" path="res://scenes/interactables/WeaponTurret.tscn" id="9_turret"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/ControlPanel.tscn" id="10_panel"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/Seat.tscn" id="12_seat"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_courier"]
 size = Vector3(2.2, 2.3, 4.6)

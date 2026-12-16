@@ -10,9 +10,9 @@ extends Node
 #
 # Запуск: ./run-tests.sh res://tests/probes/probe_skybox.tscn
 func _ready() -> void:
-	var packed: PackedScene = load("res://scenes/Environment.tscn")
+	var packed: PackedScene = load("res://scenes/environment/Environment.tscn")
 	if packed == null:
-		print("[FAIL] res://scenes/Environment.tscn не грузится")
+		print("[FAIL] res://scenes/environment/Environment.tscn не грузится")
 		get_tree().quit(1)
 	var inst := packed.instantiate()
 	var we: WorldEnvironment = inst.find_child("WorldEnvironment", true, false)

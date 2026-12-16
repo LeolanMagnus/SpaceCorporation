@@ -1029,7 +1029,7 @@ public partial class Stage7Test : Node
         // HUD-источник «Suit» локального игрока (§3.5: источник принадлежит только
         // наблюдаемому/локальному). Для занятости кресла авторитет не важен —
         // узел всё равно в группе "player" и `AttachTo` без гейта авторитета.
-        _occupant = GD.Load<PackedScene>("res://scenes/Player.tscn")
+        _occupant = GD.Load<PackedScene>("res://scenes/player/Player.tscn")
             .Instantiate<SpaceCorporation.Player>();
         _occupant.Name = "OccupantPlayer";
         _occupant.AutoAttachOnSpawn = false;
@@ -1211,7 +1211,7 @@ public partial class Stage7Test : Node
         // Реплика чужого игрока: авторитет ставим ДО AddChild (как WorldSpawner),
         // чтобы _Ready зафиксировал _isLocal = (2 == localId 1) = false и копия
         // была именно принимающей стороной, а не нашим испытуемым.
-        var replica = GD.Load<PackedScene>("res://scenes/Player.tscn")
+        var replica = GD.Load<PackedScene>("res://scenes/player/Player.tscn")
             .Instantiate<SpaceCorporation.Player>();
         replica.Name = "RemoteReplica";
         replica.AutoAttachOnSpawn = false;
@@ -1684,7 +1684,7 @@ public partial class Stage7Test : Node
         // осях станции (верх y=+20.2 локально), зона обитаемости — куб 9.6×
         // (0.2+8)×9.6 над палубой. Ставим станцию так, чтобы центр палубы
         // лёг в (0, 20.2, 0) мирового — игрок спавнится над ней.
-        var station = ((PackedScene)GD.Load("res://scenes/Station.tscn")).Instantiate<Station>();
+        var station = ((PackedScene)GD.Load("res://scenes/station/Station.tscn")).Instantiate<Station>();
         station.Name = "DockStation";
         // HabDeck локально y=20, форма со сдвигом +0.1 (толщина 0.2 ⇒ верх
         // палубы y=20.2 в осях станции). Станция в начале координат — верх
@@ -1698,7 +1698,7 @@ public partial class Stage7Test : Node
               && station.GetNodeOrNull<LandingPad>("LandingPad") != null);
 
         // Живой HUD стенда (индикаторы ботинок/DOCKED живут в его ModeBox).
-        var hud = ((PackedScene)GD.Load("res://scenes/HudLayer.tscn")).Instantiate<HudLayer>();
+        var hud = ((PackedScene)GD.Load("res://scenes/ui/HudLayer.tscn")).Instantiate<HudLayer>();
         hud.Name = "DockHud";
         AddChild(hud);
 

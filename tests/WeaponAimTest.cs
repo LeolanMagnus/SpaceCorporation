@@ -150,8 +150,8 @@ public partial class WeaponAimTest : Node
 
     private void CheckTurretScene()
     {
-        var packed = GD.Load<PackedScene>("res://scenes/WeaponTurret.tscn");
-        Check(packed != null, "сцена scenes/WeaponTurret.tscn грузится");
+        var packed = GD.Load<PackedScene>("res://scenes/interactables/WeaponTurret.tscn");
+        Check(packed != null, "сцена scenes/interactables/WeaponTurret.tscn грузится");
         if (packed == null) return;
         var turret = packed.Instantiate<WeaponTurret>();
         AddChild(turret);
@@ -212,7 +212,7 @@ public partial class WeaponAimTest : Node
 
     private void CheckShipEquip()
     {
-        var ship = (Ship)GD.Load<PackedScene>("res://scenes/Ship.tscn").Instantiate();
+        var ship = (Ship)GD.Load<PackedScene>("res://scenes/ships/Ship.tscn").Instantiate();
         AddChild(ship);
 
         Check(ship.GetNodeOrNull<WeaponTurret>("ShipHull/Weapon") != null,
@@ -331,7 +331,7 @@ public partial class WeaponAimTest : Node
         targeting.Free(); // иначе ObjectDB leak на выходе (2 инстанса)
 
         // Дефолтная синяя турель до первой смены — в Ship.tscn меш синий.
-        var fresh = (Ship)GD.Load<PackedScene>("res://scenes/Ship.tscn").Instantiate();
+        var fresh = (Ship)GD.Load<PackedScene>("res://scenes/ships/Ship.tscn").Instantiate();
         AddChild(fresh);
         var freshMat = fresh.GetNode<MeshInstance3D>("ShipHull/Weapon/Body").MaterialOverride as StandardMaterial3D;
         Check(freshMat != null && freshMat.AlbedoColor.B > 0.5f && freshMat.AlbedoColor.R < 0.4f,

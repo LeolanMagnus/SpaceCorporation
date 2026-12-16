@@ -228,11 +228,11 @@ public partial class Stage5Test
     /// Это ловушка «пустой .tres = огни не горят» (§3.1).</summary>
     private void CheckDockReplicationConfigs()
     {
-        CheckDockPath("res://scenes/StationReplication.tres", "StationState:DockApproved");
-        CheckDockPath("res://scenes/StationReplication.tres", "StationState:DockShipNetId");
-        CheckDockPath("res://scenes/StationReplication.tres", "StationState:DockStateValue");
-        CheckDockPath("res://scenes/ShipReplication.tres", "NetState:DockStateValue");
-        CheckDockPath("res://scenes/ShipReplication.tres", "NetState:DockStationNetId");
+        CheckDockPath("res://scenes/station/StationReplication.tres", "StationState:DockApproved");
+        CheckDockPath("res://scenes/station/StationReplication.tres", "StationState:DockShipNetId");
+        CheckDockPath("res://scenes/station/StationReplication.tres", "StationState:DockStateValue");
+        CheckDockPath("res://scenes/ships/ShipReplication.tres", "NetState:DockStateValue");
+        CheckDockPath("res://scenes/ships/ShipReplication.tres", "NetState:DockStationNetId");
     }
 
     private void CheckDockPath(string resPath, string propName)

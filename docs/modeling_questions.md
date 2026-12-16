@@ -9,7 +9,7 @@
 
 ## 0. Что есть сейчас (замерено)
 
-**Игровая сборка (`scenes/Ship.tscn`) — ОДНА сцена на все 3 типа.**
+**Игровая сборка (`scenes/ships/Ship.tscn`) — ОДНА сцена на все 3 типа.**
 
 | Тип | HullSize (коллизия-бокс) | SizeClass | gearDrop | HabitableVolume | Аксессуары (BoxMesh-коробки) |
 |---|---|---|---|---|---|
@@ -227,16 +227,16 @@ Hauler/Freighter оставляем как временную заглушку, 
 
 ## 3. Блок C — пропорции и «одна сцена на один тип»
 
-**C1. Что значит «одна сцена на один тип корабля».** Сейчас `scenes/Ship.tscn`
+**C1. Что значит «одна сцена на один тип корабля».** Сейчас `scenes/ships/Ship.tscn`
 одна на всех, тип = байт-реплика, `ApplyShipTypeSpec` меняетmass/габариты/вид
 на лету. Есть **жёсткие сетевые ограничения**:
-- `MultiplayerSpawner.AddSpawnableScene("res://scenes/Ship.tscn")`
+- `MultiplayerSpawner.AddSpawnableScene("res://scenes/ships/Ship.tscn")`
   (`WorldSpawner.cs:69`) — спавнер знает только эту сцену; **новая сцена-тип
   обязана быть зарегистрирована**, иначе в сети чужой корабль не доедет;
 - `WorldSpawner.SpawnShipFromScene()` грузит `Ship.tscn` по жёсткому пути;
 - 12 тестов (`DeckHudTest`, `DecksTest`, `HabDeckTest`, `LiquidSpaceTest`,
   `Stage2Test` ×5, `Stage3Test`, `PilotInputShimTest`, `AirlockTest`,
-  probes/*) грузят `res://scenes/Ship.tscn` напрямую и сверяют `SceneFilePath`.
+  probes/*) грузят `res://scenes/ships/Ship.tscn` напрямую и сверяют `SceneFilePath`.
 
 Варианты:
 - (а) **разделить**: `scenes/ships/ShipCourier.tscn`, `ShipHauler.tscn`,
@@ -415,7 +415,7 @@ bbox ≠ `HullSize ± допуск` или центр ≠ 0. Согласен л
   смене габаритов и при переносе палубы.
 - `tests/HabDeckTest.cs`, `DeckHudTest.cs`, `LiquidSpaceTest.cs`,
   `Stage2Test` ×5, `Stage3Test`, `PilotInputShimTest`, `AirlockTest`,
-  `tests/probes/*` — грузят `res://scenes/Ship.tscn` напрямую. Сцену-базу
+  `tests/probes/*` — грузят `res://scenes/ships/Ship.tscn` напрямую. Сцену-базу
   надо сохранить (см. C1).
 - `Ship.Capture.cs:105` — `CaptureRadius = HullSize.Length()*0.5 +
   CaptureTuning.Margin`, а `Margin = 25f` (`CaptureRules.cs:25`). Рост габарита
@@ -423,7 +423,7 @@ bbox ≠ `HullSize ± допуск` или центр ≠ 0. Согласен л
   5.24, половина 2.62) меняет пузырь на +0.33 м из ~27.3 м — на геймплей захвата
   это НЕ влияет. Хорошая новость: менять HullSize безопасно.
 - `LandingPad.SiteSize >= SizeClass` (`LandingPad.cs:40`), в
-  `scenes/LandingPad.tscn` `SiteSize = 0` (= S) — если габарит курьера
+  `scenes/world/LandingPad.tscn` `SiteSize = 0` (= S) — если габарит курьера
   перерастёт класс S, площадка станции его не примет.
 
 **Дефолт:** габарит курьера держим в классе S (длина ≤ ~5 м, ширина ≤ 2.3 м),
@@ -506,7 +506,7 @@ Freighter на S-площадку и так не садятся — отдель
 | D2 | (а) палуба «плита + панели» | `[код]` см. D1; метрика панелей из glb: стены x=±1.0, потолок underside +1.00 |
 | D3 | (а) точки в палубной сцене | `[код+модель]` Seat — метка glb → сцена `ShipHull/AttachPoints/Seat` (0,−0.05,+0.55); ControlPanel (0,+0.35,+0.95) у переборки; HatchPoint под AirlockR (D4); навесов-точек (гравиг/солнце/воздух) у курьера нет — accessories пуст, силуэт целиком в glb |
 | D4 | (б) HatchPoint внутри шлюза | `[код]` index-override HatchPoint NetId=2 под AirlockR (у Airlock индекс 5) |
-| D5 | (а) шлюз — instance | `[код]` scenes/Ship.tscn instance=Airlock.tscn ×2 |
+| D5 | (а) шлюз — instance | `[код]` scenes/ships/Ship.tscn instance=Airlock.tscn ×2 |
 | E1 | (а) метки — дочерние empty | `[модель]` AirlockL/AirlockR/Seat в courier.glb |
 | E2 | (а) метрика в glb = метрика сцены | `[код]` Stage1 читает glb (п.39) и сцену (п.30–34) и сверяет |
 | E3 | (б) префаб модели в сцене корабля | `[код]` CourierModel (instance ExtResource 10_model) под ShipHull, visible=false |
@@ -523,7 +523,7 @@ Freighter на S-площадку и так не садятся — отдель
   (сопел/баки объединить).
 * E5+B8+п.5.2–5.3 не сходились — единственная находка блока «геометрия»
   (по нему принято E6-решение и оно ИСПОЛНЕНО, ниже): внутренняя высота
-  должна быть > высоты капсулы игрока (`scenes/Player.tscn` =
+  должна быть > высоты капсулы игрока (`scenes/player/Player.tscn` =
   `CapsuleShape3D height=1.8 radius=0.3`, не 1.6 — замер пофакту). При
   корпусе B4-(а) 1.6 м плита 0.1+0.1 оставляла 1.30 м —walking невозможно,
   HabDeckTest Clip6 падал (капсула в потолок).
@@ -583,5 +583,5 @@ PilotInputShimTest/GlbProbeTest без FAIL, NetTest 126/1 (п.7 lookYaw —
 
 > Документ собран 2026-11-27 по факту замера файлов проекта (не по памяти):
 > габариты и состав мешей — вывод `tools/glb_dump.py` и покомпонентный обход
-> узлов `export/SC_Courier.glb`; метрики сцены/каталога — из `scenes/Ship.tscn`
+> узлов `export/SC_Courier.glb`; метрики сцены/каталога — из `scenes/ships/Ship.tscn`
 > и `scripts/entities/ShipTypes.cs`.

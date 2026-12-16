@@ -19,7 +19,7 @@
 
 | | `prototype-plan.md` Этап 4 (строки 85–100) | реальность кода после стадий 2–3 + R-плана (в `net-refactor-plan.md` отмечены выполненными R0, R5, R6, R8; R1–R4 по факту уже лежат в коде — `ShipRecordCodec.cs`, `SpatialIndex.cs`, `SnapshotBroadcaster.cs` + BroadcasterTest 27, `DEVELOPMENT.md` «шаг R3», §«батч-транспорт»; не сделаны R7, R9, R10) |
 |---|---|---|
-| Транспорт состояния | «реплицируется клиентам» → читается как `MultiplayerSynchronizer` | В18 (`net-refactor-plan.md` §1): состояние симулируемых объектов идёт **серверным батчем** `SnapshotBroadcaster` (канал 2, Unreliable); у синхронизатора в `scenes/ShipReplication.tres` все `replication_mode = 0` (R6, выполнено) |
+| Транспорт состояния | «реплицируется клиентам» → читается как `MultiplayerSynchronizer` | В18 (`net-refactor-plan.md` §1): состояние симулируемых объектов идёт **серверным батчем** `SnapshotBroadcaster` (канал 2, Unreliable); у синхронизатора в `scenes/ships/ShipReplication.tres` все `replication_mode = 0` (R6, выполнено) |
 | Урон «в `_IntegrateForces()`» | сервер «в `_IntegrateForces()` … вычисляет импульс» | интегратор (`Ship.cs:691-722`) пишет `sd.Transform/LinearVelocity/AngularVelocity` **целиком сам** и отменяет пред-интегрирование движка (`start.Origin -= v0*dt`); контактные силы/импульсы движок в CustomIntegrator-теле не считает, а `BodyEntered3D` у `Ship` **не подключён вовсе** (поиска `BodyEntered` в `Ship.cs` нет) |
 | `ShipHealth` | отдельное поле HP корабля | у `Ship` HP **нет**: `Hp/MaxHp` живут в `TargetState` (`TargetState.cs`) и есть только у мишеней; `NetState.cs` полей HP не содержит |
 | `Toggle God Mode (только сервер)` | «в дебаг-панель» | debug-кнопка существует локально в каждом процессе (`DebugInfoBus.RegisterDebugButton`, `NetworkManager.cs:758-760`); у dedicated-сервера GUI-панели нет вообще (headless) |
@@ -54,7 +54,7 @@
    «предыдущей» и «новой» позицией тела по маске `CollisionLayers.Station`
    (маска `ShipMask = Station | Target`, `CollisionLayers.cs`, уже объявлена) и
    считает `impulse = m × |Δv_n|` — нормальную составляющую изменения скорости
-   (`m = Mass`, `RigidBody3D.Mass`, в `scenes/Ship.tscn` `mass = 1200.0`). `BodyEntered3D` не
+   (`m = Mass`, `RigidBody3D.Mass`, в `scenes/ships/Ship.tscn` `mass = 1200.0`). `BodyEntered3D` не
    используется: он срабатывает на клиентских (замороженных) телах тоже и даёт
    двойной учёт; он допускается как **дополнительный** сигнал на сервере, с тем же
    гейтом `HasAuthority`.
@@ -81,7 +81,7 @@
 
 | ломается | где | как чинится в этой стадии |
 |---|---|---|
-| `TestStand.tscn` (стенд стадии 1) содержит статику, об которую теперь больно | `scenes/TestStand.tscn` (`collision_layer = 2`, то есть **уже на слое `Station`**) | учёт урона привязан не к слою, а к реестру: урон наносит только то, что разрешается в `FindStation` (стенд в реестр станций не внесён); иначе assert'ы стадий 1–3 начнут сыпаться уроном — проверить полным прогоном наборов стадий 1–3 (шаг 4.12) без изменения числа assert'ов |
+| `TestStand.tscn` (стенд стадии 1) содержит статику, об которую теперь больно | `scenes/environment/TestStand.tscn` (`collision_layer = 2`, то есть **уже на слое `Station`**) | учёт урона привязан не к слою, а к реестру: урон наносит только то, что разрешается в `FindStation` (стенд в реестр станций не внесён); иначе assert'ы стадий 1–3 начнут сыпаться уроном — проверить полным прогоном наборов стадий 1–3 (шаг 4.12) без изменения числа assert'ов |
 | У мишени `Hp` в `TargetState`, у корабля будет в `ShipHealthState` → два имени одного смысла | `TargetState.cs` | не унифицировать силой: у мишени `Hp` — часть её «замороженной» реплики, у корабля — отдельный узел, потому что батч не должен расти (см. В19 п.3). Различие фиксируется комментарием в обоих классах |
 | Коснувшись станции, серверный интегратор может «застрять» в геометрии и урон капает каждый кадр | `_IntegrateForces` | урон гейтится парой `(StationNetId, PhysicsFrame)` + кулдаун `CollisionCooldownSec = 0.5f` (по образцу `FireCooldownSec`), и после урона скорость гасится коэффициентом отскока (см. шаг 4.7) — иначе «касание» = фонтан урона |
 | Поздно зашедший пир не увидит станцию | `WorldSpawner.cs` | станция спавнится **до** принятия пира (первая сцена, не по кнопке) + спавн-снимок с позой; assert в тесте: у позднего пира `FindStation(id) != null` |
@@ -114,7 +114,7 @@
 
 ### Блок A — станция как статичный авторитетный объект
 
-- [x] **4.1 — Сцена станции.** `scenes/Station.tscn`: корень `Station : StaticBody3D`
+- [x] **4.1 — Сцена станции.** `scenes/station/Station.tscn`: корень `Station : StaticBody3D`
       (новый класс `scripts/core/Station.cs`, `CollisionLayer = CollisionLayers.Station`,
       `CollisionMask = CollisionLayers.Ship`), дочерний `CylinderShape3D`
       (`CollisionShape3D`, радиус 60 м, высота 40 м) + `MeshInstance3D` (цилиндр
@@ -158,7 +158,7 @@
       (правило `SpawnTarget`, `WorldSpawner.cs:326-334`: гейт `IsServer` +
       `GD.PushWarning` при вызове не на сервере). Контейнер тот же, что у кораблей и
       мишеней: `GameRoot` (скрипт `WorldSpawner.cs`) с дочерним `MultiplayerSpawner`
-      `Spawner`, `spawn_path = NodePath("..")` (`scenes/Main.tscn:43-47`) — то есть
+      `Spawner`, `spawn_path = NodePath("..")` (`scenes/main/Main.tscn:43-47`) — то есть
       спавн станции вешать внутрь `SpawnWorld()` (`WorldSpawner.cs:262`, уже вызывается
       из-под гейта `IsServer`, `WorldSpawner.cs:89-90`).
       Проверка: п.5 — offline: ровно одна станция в дереве; п.6 — сетевой стенд
@@ -180,9 +180,9 @@
 
 - [x] **4.5 — `ShipHealthState` + конфиг репликации.** Новый узел
       `scripts/core/ShipHealthState.cs`: `Hp = 100`, `MaxHp = 100`, `GodMode = false`,
-      `DamageTakenCount`, `LastDamage`. Дочерний у `Ship` (в `scenes/Ship.tscn`),
+      `DamageTakenCount`, `LastDamage`. Дочерний у `Ship` (в `scenes/ships/Ship.tscn`),
       адрес не нужен (идентифицируется через владельца по `ShipNetId`).
-      Новый `scenes/ShipHealthReplication.tres` (обязательно путь ресурса с
+      Новый `scenes/ships/ShipHealthReplication.tres` (обязательно путь ресурса с
       двоеточием внутри: `NodePath("ShipHealthState:Hp")`, иначе пустой ресурс —
       ловушка стадии 1) + `MultiplayerSynchronizer` в `Ship.tscn` с
       `RootPath = ".."`: у `Hp/MaxHp/GodMode/DamageTakenCount/LastDamage`

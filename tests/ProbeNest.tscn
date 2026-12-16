@@ -1,8 +1,8 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/Ship.tscn" id="1_ship"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2_player"]
-[ext_resource type="PackedScene" path="res://scenes/TestStand.tscn" id="3_stand"]
+[ext_resource type="PackedScene" path="res://scenes/ships/Ship.tscn" id="1_ship"]
+[ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/environment/TestStand.tscn" id="3_stand"]
 [ext_resource type="Script" path="res://tests/ProbeNest.cs" id="4_probe"]
 
 ; Прогон гипотезы вложенного CharacterBody3D + перепривязки в рантайме.

@@ -25,7 +25,7 @@ Stage2Test 82, Stage3Test 78, Stage4Test 84, NetTest 123 assert'ов; CodecTest
 
 | что требует текст | что в коде сейчас | противоречие |
 |---|---|---|
-| «клиент в зоне `DockingZone`» — зона должна быть измерима | `CollisionLayers.DockingZone = 1u << 4` (`CollisionLayers.cs:13`) объявлена и нигде не используется; в `scenes/Station.tscn` есть только `CollisionShape3D` (цилиндр r=60, h=40, `collision_layer = 2` = Station) и узел-закладка `DockingPoint : AttachPoint` (`Kind = 2` = Hatch, `NetId = 0`, **без какой-либо collision-формы и без `transform`** — то есть в локальных координатах станции, `(0,0,0)`) | «в зоне» неоткуда брать: формы/сигнала зоны не существует |
+| «клиент в зоне `DockingZone`» — зона должна быть измерима | `CollisionLayers.DockingZone = 1u << 4` (`CollisionLayers.cs:13`) объявлена и нигде не используется; в `scenes/station/Station.tscn` есть только `CollisionShape3D` (цилиндр r=60, h=40, `collision_layer = 2` = Station) и узел-закладка `DockingPoint : AttachPoint` (`Kind = 2` = Hatch, `NetId = 0`, **без какой-либо collision-формы и без `transform`** — то есть в локальных координатах станции, `(0,0,0)`) | «в зоне» неоткуда брать: формы/сигнала зоны не существует |
 | «скорость ниже порога» | порога стыковки нет вовсе; есть пороги тарана: `CollisionDamage.Threshold = 12` м/с, `DamagePerMps = 2`, `BounceRestitution = 0.3` (`CollisionDamage.cs:27-35`) и серверный учёт контактов `HandleStationContacts` (`Ship.cs:834`) | та же самая стенка: попытка сесть на станцию на 12+ м/с сейчас = урон + отскок (В19), то есть «стыковка» физически невозможна без исключения из ветки урона |
 | `rpc_id(1, "RequestDocking")` | RPC-гейты в проекте устоялись: `Multiplayer.GetRemoteSenderId()` + гейт авторитета (образцы `Ship.cs:1178-1215` `AcceptFireFrom`, `NetworkManager.cs:723-740`) | новый RPC обязан соблюдать В17 (гейт по отправителю) и В14=B (решает только сервер); в тексте про гейты ни слова |
 | «огни — синхронизированное свойство `DockingApproved = true`» | у станции есть `StationState.cs` + `StationReplication.tres` (`MaxHp`/`NetPosition`/`NetRotation`, все свойства `replication_mode = 0` = Never) | `DockingApproved` надо добавлять в конфиг станции; у станции **`spawner = null`** — реплика доходит только тем, кому узел уже известен |
@@ -207,7 +207,7 @@ observable increment: после каждого шага `./run-tests.sh` (Stage
       явных границ).
       Файл: новый `scripts/core/Docking.cs`, новый `tests/Stage5Test.cs` +
       `tests/Stage5Test.Helpers.cs` + `tests/Stage5Test.tscn` (корень `Node` +
-      инстанс `res://scenes/Main.tscn`, копия устройства `tests/Stage4Test.tscn`).
+      инстанс `res://scenes/main/Main.tscn`, копия устройства `tests/Stage4Test.tscn`).
 
 - [ ] **5.2 — свойства станции.** `StationState.cs`: `[Export] public bool
       DockApproved`, `[Export] public int DockShipNetId`, `[Export] public byte
@@ -226,9 +226,9 @@ observable increment: после каждого шага `./run-tests.sh` (Stage
 
 - [ ] **5.3 — свойства корабля + оба конфига репликации.** `NetState.cs`:
       `[Export] public byte DockStateValue`, `[Export] public int
-      DockStationNetId`. `scenes/ShipReplication.tres`: три новых свойства
+      DockStationNetId`. `scenes/ships/ShipReplication.tres`: три новых свойства
       (`DockStateValue`, `DockStationNetId`) c `spawn = true` и
-      `replication_mode = 2 (OnChange)`; `scenes/StationReplication.tres`:
+      `replication_mode = 2 (OnChange)`; `scenes/station/StationReplication.tres`:
       `DockApproved`/`DockShipNetId`/`DockStateValue` там же (у станции и так все
       свойства `spawn = true`; добавляем `OnChange` — станция не в батче, дельта
       ей единственный транспорт после спавна). Пути — **с двоеточием**
@@ -299,7 +299,7 @@ observable increment: после каждого шага `./run-tests.sh` (Stage
       (связка с шагом 5.12).
 
 - [ ] **5.7 — «огни»: визуал разрешения.** На `Approved` станция показывает
-      разрешение видимым способом: в `scenes/Station.tscn` появляется
+      разрешение видимым способом: в `scenes/station/Station.tscn` появляется
       `DockBeacon : MeshInstance3D` у `DockingPoint` (маленький светящийся
       маркер, `visible = false` по умолчанию), а `Station._Process` присваивает
       `_beacon.Visible = State.DockApproved`. Это **не второй транспорт и не

@@ -1,0 +1,30 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/InteractPanel.cs" id="4_panel"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_pad"]
+albedo_color = Color(0.02, 0.03, 0.05, 1)
+emission_enabled = true
+emission = Color(0.01, 0.02, 0.04, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_frame"]
+albedo_color = Color(0, 0, 0, 1)
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad"]
+size = Vector3(0.13, 0.23, 0.012)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(0.15, 0.25, 0.02)
+
+[node name="InteractPanel" type="Node3D"]
+script = ExtResource("4_panel")
+
+[node name="Backdrop" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_pad")
+material_override = SubResource("Mat_pad")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_frame")
+material_override = SubResource("Mat_frame")

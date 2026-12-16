@@ -72,13 +72,13 @@ public partial class DecksTest : Node
 
     private void BuildWorld()
     {
-        _ship = ((PackedScene)GD.Load("res://scenes/Ship.tscn")).Instantiate<Ship>();
+        _ship = ((PackedScene)GD.Load("res://scenes/ships/Ship.tscn")).Instantiate<Ship>();
         _ship.Name = "TestShip";
         _ship.Freeze = true;
         _ship.FreezeMode = RigidBody3D.FreezeModeEnum.Static;
         _world.AddChild(_ship);
 
-        _player = ((PackedScene)GD.Load("res://scenes/Player.tscn"))
+        _player = ((PackedScene)GD.Load("res://scenes/player/Player.tscn"))
             .Instantiate<Player>();
         _player.Name = "TestPlayer";
         _player.AutoAttachOnSpawn = false;

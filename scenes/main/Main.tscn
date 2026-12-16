@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://cpw2eknfj2b7h"]
 
-[ext_resource type="PackedScene" path="res://scenes/Environment.tscn" id="1_env"]
-[ext_resource type="PackedScene" path="res://scenes/TestStand.tscn" id="2_stand"]
-[ext_resource type="PackedScene" path="res://scenes/DebugLayer.tscn" id="5_debug"]
+[ext_resource type="PackedScene" path="res://scenes/environment/Environment.tscn" id="1_env"]
+[ext_resource type="PackedScene" path="res://scenes/environment/TestStand.tscn" id="2_stand"]
+[ext_resource type="PackedScene" path="res://scenes/debug/DebugLayer.tscn" id="5_debug"]
 [ext_resource type="Script" uid="uid://ch3j8w2twlh5l" path="res://scripts/entities/WorldSpawner.cs" id="6_spawner"]
-[ext_resource type="PackedScene" uid="uid://ch8c2cmj7qucc" path="res://scenes/HudLayer.tscn" id="7_hud"]
+[ext_resource type="PackedScene" uid="uid://ch8c2cmj7qucc" path="res://scenes/ui/HudLayer.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="8_mainmenu"]
 
 [node name="Main" type="Node3D" unique_id=362033273]
 
@@ -38,3 +39,5 @@ spawn_path = NodePath("..")
 [node name="DebugLayer" parent="." unique_id=590183024 instance=ExtResource("5_debug")]
 
 [node name="HudLayer" parent="." unique_id=1267962876 instance=ExtResource("7_hud")]
+
+[node name="MainMenu" parent="." instance=ExtResource("8_mainmenu")]

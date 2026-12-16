@@ -1,0 +1,39 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/PanelButton.cs" id="1_btn"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen"]
+albedo_color = Color(0.02, 0.1, 0.14, 1)
+emission_enabled = true
+emission = Color(0.044, 0.22, 0.308, 1)
+roughness = 0.2
+
+[sub_resource type="BoxMesh" id="Mesh_screen"]
+size = Vector3(0.1214, 0.1936, 0.004)
+
+[node name="PanelButton" type="Area3D"]
+collision_layer = 512
+collision_mask = 0
+script = ExtResource("1_btn")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_screen")
+material_override = SubResource("Mat_screen")
+position = Vector3(0, 0, 0.006)
+
+[node name="Label" type="Label3D" parent="."]
+modulate = Color(0.85, 0.92, 1, 1)
+font_size = 11
+outline_size = 1
+outline_modulate = Color(0, 0, 0, 0.9)
+double_sided = true
+position = Vector3(0, 0, 0.0084)
+
+[node name="RefuseLabel" type="Label3D" parent="."]
+visible = false
+modulate = Color(1, 0.25, 0.2, 1)
+font_size = 8
+outline_size = 1
+outline_modulate = Color(0, 0, 0, 0.9)
+double_sided = true
+position = Vector3(0, -0.028, 0.0087)

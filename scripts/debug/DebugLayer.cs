@@ -5,7 +5,7 @@ namespace SpaceCorporation;
 
 /// <summary>
 /// Оболочка дебаг-режима (этап 1). Живёт на CanvasLayer поверх игры.
-/// Всё дерево UI описано в scenes/DebugLayer.tscn — код только управляет им.
+/// Всё дерево UI описано в scenes/debug/DebugLayer.tscn — код только управляет им.
 ///
 /// F3             — показать/скрыть кнопку «Debug Mode» (весь дебаг-режим).
 /// клик по кнопке — открыть/закрыть панель (сигнал pressed подключён в сцене
@@ -21,7 +21,7 @@ namespace SpaceCorporation;
 /// </summary>
 public partial class DebugLayer : CanvasLayer
 {
-    // Узлы берём из сцены (DebugRoot/... в scenes/DebugLayer.tscn).
+    // Узлы берём из сцены (DebugRoot/... в scenes/debug/DebugLayer.tscn).
     private Button _btnDebugMode = null!;
     private PanelContainer _panel = null!;
     private PanelContainer _infoPanel = null!;
@@ -59,6 +59,10 @@ public partial class DebugLayer : CanvasLayer
         _pauseWorldEnabled = _chkPauseWorld.ButtonPressed;
 
         DebugInfoBus.Instance?.AttachLayer(this);
+
+        // Группа «debug_layer» — чтобы Esc-меню (MainMenu.OpenDebugPanel) могло
+        // найти слой в дереве без жёсткого пути в сцене.
+        AddToGroup("debug_layer");
 
         // Тестовая кнопка — приёмка этапа: RegisterDebugButton работает, печатает в консоль.
         RegisterDebugButton("Test", () => GD.Print("debug button pressed"));
@@ -100,6 +104,18 @@ public partial class DebugLayer : CanvasLayer
         if (_panel.Visible)
             ClosePanel();
         else
+            OpenPanel();
+    }
+
+    /// <summary>
+    /// Показать дебаг-режим извне (кнопка «Debug» в Esc-меню, MainMenu):
+    /// появляется кнопка «Debug Mode» и открывается панель. Вызывается, когда
+    /// Esc-меню уже сняло свою паузу — ApplyPause здесь сработает штатно.
+    /// </summary>
+    public void OpenFromMenu()
+    {
+        _btnDebugMode.Visible = true;
+        if (!_panel.Visible)
             OpenPanel();
     }
 

@@ -5,7 +5,7 @@ namespace SpaceCorporation;
 /// <summary>
 /// HUD-слой в стиле X4 (hud-plan.md). Живёт на CanvasLayer layer=5 — ниже
 /// DebugLayer (layer=10), чтобы F3-панель никогда не перекрывалась HUD.
-/// Всё дерево UI описано в scenes/HudLayer.tscn — код только связывает и
+/// Всё дерево UI описано в scenes/ui/HudLayer.tscn — код только связывает и
 /// обновляет (правило проекта, как у DebugLayer).
 ///
 /// Слоты (по композиционной сетке X4):
@@ -181,9 +181,9 @@ public partial class HudLayer : CanvasLayer
 
         // Голографическая схема выравнивания (П6 + П12): появляется в фазе
         // Approved, когда свой корабль входит в зону посадочной площадки цели.
-        // П12: отдельная сцена scenes/AlignOverlay.tscn — каждая ось (Offset,
+        // П12: отдельная сцена scenes/world/AlignOverlay.tscn — каждая ось (Offset,
         // Roll, AimDot) своим узлом со своим спрайтом дизайнера.
-        _alignOverlay = GD.Load<PackedScene>("res://scenes/AlignOverlay.tscn")
+        _alignOverlay = GD.Load<PackedScene>("res://scenes/world/AlignOverlay.tscn")
             .Instantiate<AlignOverlay>();
         _alignOverlay.Name = "AlignOverlay";
         _alignOverlay.Visible = false;

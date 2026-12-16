@@ -38,7 +38,7 @@ public partial class Stage7Test : Node
         _world = new Node3D { Name = "WorldRoot" };
         AddChild(_world);
 
-        _ship = ((PackedScene)GD.Load("res://scenes/Ship.tscn")).Instantiate();
+        _ship = ((PackedScene)GD.Load("res://scenes/ships/Ship.tscn")).Instantiate();
         _ship.Name = "TestShip";
         // Стенд старше механики шлюза (docs/habitable-deck-plan.md): шлюз в
         // Ship.tscn перехватывал бы F стенда (игрок п.6 стоит у кормы в
@@ -82,7 +82,7 @@ public partial class Stage7Test : Node
         if (at == default)
             at = new Vector3(0f, 1.05f + Player.CapsuleHeight * 0.5f, 0f);
 
-        _player = GD.Load<PackedScene>("res://scenes/Player.tscn")
+        _player = GD.Load<PackedScene>("res://scenes/player/Player.tscn")
             .Instantiate<SpaceCorporation.Player>();
         _player.Name = "TestPlayer";
         _player.AutoAttachOnSpawn = false;

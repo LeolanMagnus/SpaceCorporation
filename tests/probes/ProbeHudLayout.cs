@@ -25,7 +25,7 @@ public partial class ProbeHudLayout : Node
 
     public override void _Ready()
     {
-        var scene = GD.Load<PackedScene>("res://scenes/HudLayer.tscn");
+        var scene = GD.Load<PackedScene>("res://scenes/ui/HudLayer.tscn");
         _hud = scene.Instantiate<HudLayer>();
         AddChild(_hud);
 

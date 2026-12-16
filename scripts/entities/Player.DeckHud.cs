@@ -19,7 +19,7 @@ namespace SpaceCorporation;
 /// Геометрия габаритов: вся логика — в `DeckCabin` (scripts/entities/
 /// DeckCabin.cs): у код-каюты каталожных типов габарит кладёт генератор
 /// (meta `GenCabinCenter`/`GenCabinHalf`), у курьера он ВЫВОДИТСЯ из тонких
-/// палубных тел слоя Deck в сцене — метрика `scenes/Ship.tscn` остаётся
+/// палубных тел слоя Deck в сцене — метрика `scenes/ships/Ship.tscn` остаётся
 /// единственным местом, где её правят.
 /// </summary>
 public partial class Player

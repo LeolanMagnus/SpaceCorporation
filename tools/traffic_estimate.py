@@ -5,7 +5,7 @@
 
 Модель опирается на фактические константы проекта (SpaceCorporation):
   NetworkManager.ReplicationHz = 30, физика 60 Гц, гейт публикации `_netPublishPhase % 2`;
-  реплицируемые свойства корабля — scenes/ShipReplication.tres (8 свойств NetState);
+  реплицируемые свойства корабля — scenes/ships/ShipReplication.tres (8 свойств NetState);
   InputFrame.Size = 16 байт, 60 кадров/с на пилота;
   стрельба стадии 3 — hitscan-события (RpcRequestFire / RpcOnHitConfirmed).
 

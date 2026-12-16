@@ -5,12 +5,12 @@ namespace SpaceCorporation.Tests;
 /// <summary>Зонд парсера .tscn: грузит сцену и печатает всё её дерево
 /// (имя/тип/трансформа/NetId), чтобы видеть, что именно проглатывает
 /// парсер сцен. Сцена — аргументом командной строки после `--`, по
-/// умолчанию рабочий `scenes/Ship.tscn`.</summary>
+/// умолчанию рабочий `scenes/ships/Ship.tscn`.</summary>
 public partial class SceneProbeTest : Node
 {
     public override void _Ready()
     {
-        string path = "res://scenes/Ship.tscn";
+        string path = "res://scenes/ships/Ship.tscn";
         string[] args = OS.GetCmdlineUserArgs();
         if (args.Length > 0)
             path = args[0];

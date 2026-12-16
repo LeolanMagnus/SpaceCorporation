@@ -4,7 +4,7 @@
 > `PYTHONIOENCODING=utf-8 python tools/traffic_estimate.py`) и фактические
 > константы кода: `NetworkManager.ReplicationHz = 30`, `ReportHz = 15`,
 > `ChannelCount = 3`, гейт публикации `Ship._netPublishPhase % NetPublishEveryN`
-> (`Ship.cs:1086`), 8 реплицируемых свойств в `scenes/ShipReplication.tres`,
+> (`Ship.cs:1086`), 8 реплицируемых свойств в `scenes/ships/ShipReplication.tres`,
 > `InputFrame.Size = 16` (60 кадров/с на пилота).
 > Конвенции (RPC-гейтинг, каналы, адреса, тесты): `stage0-stage1-rework-plan.md`
 > §2.3/§2.5, `stage2-plan.md` §0/§2/§4, `stage3-plan.md` §0 (В15/В16/В17).
@@ -306,7 +306,7 @@ payload ≤ ~66 КБ/с. Бюджет < 50 пакетов/с писался дл
   изолированно — даёт нули), поэтому у `PilotGapWatch` явный параметрический конструктор.
 
 - [x] **R6 — Отключить дублирующий транспорт у корабля.**
-  В `scenes/ShipReplication.tres` всем `NetState:*` кроме `ShipNetId`/`NetPosition`/
+  В `scenes/ships/ShipReplication.tres` всем `NetState:*` кроме `ShipNetId`/`NetPosition`/
   `NetRotation` поставить `replication_mode = 0` (Never) и снять `spawn` у
   скоростей; `NetPosition`/`NetRotation` оставить `spawn = true` (поздно зашедший
   пир получает позу один раз). В `Ship.tscn` `replication_interval` больше не

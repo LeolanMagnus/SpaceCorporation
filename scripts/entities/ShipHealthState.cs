@@ -6,7 +6,7 @@ namespace SpaceCorporation;
 /// Буфер здоровья корабля (Этап 4, шаг 4.5) — «правда сервера» о HP. По образцу
 /// <see cref="TargetState"/>: дочерний узел у корня корабля (`Ship.tscn`),
 /// `MultiplayerSynchronizer` c `RootPath = ".."` и
-/// `scenes/ShipHealthReplication.tres` адресуют свойства от RootPath
+/// `scenes/ships/ShipHealthReplication.tres` адресуют свойства от RootPath
 /// (`ShipHealthState:Hp`).
 ///
 /// СВОЙСТВА — «истина сервера»: пишет их ТОЛЬКО авторитет (интегратор корабля,

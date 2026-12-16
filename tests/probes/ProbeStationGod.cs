@@ -31,7 +31,7 @@ public partial class ProbeStationGod : Node3D
         _station.AddChild(new StationState { Name = "StationState", MaxHp = 5000 });
         AddChild(_station);
 
-        var shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        var shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (shipScene == null)
         {
             GD.PrintErr("Ship.tscn не загрузился");

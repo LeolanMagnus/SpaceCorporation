@@ -1,0 +1,195 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/SettingsMenu.cs" id="1_settings"]
+
+[node name="SettingsMenu" type="Control"]
+script = ExtResource("1_settings")
+visible = false
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Dim" type="ColorRect" parent="."]
+process_mode = 3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="."]
+process_mode = 3
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -180.0
+offset_right = 220.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+process_mode = 3
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+process_mode = 3
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+text = "Настройки"
+
+[node name="Grid" type="GridContainer" parent="Panel/VBox"]
+process_mode = 3
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+
+[node name="LblMaster" type="Label" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+text = "Общая"
+vertical_alignment = 1
+
+[node name="RowMaster" type="HBoxContainer" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+
+[node name="SldMaster" type="HSlider" parent="Panel/VBox/Grid/RowMaster"]
+process_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = -50.0
+max_value = 6.0
+step = 0.5
+allow_greater = true
+
+[node name="LblMasterVal" type="Label" parent="Panel/VBox/Grid/RowMaster"]
+process_mode = 3
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "0.0 дБ"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LblSfx" type="Label" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+text = "SFX"
+vertical_alignment = 1
+
+[node name="RowSfx" type="HBoxContainer" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+
+[node name="SldSfx" type="HSlider" parent="Panel/VBox/Grid/RowSfx"]
+process_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = -50.0
+max_value = 6.0
+step = 0.5
+allow_greater = true
+
+[node name="LblSfxVal" type="Label" parent="Panel/VBox/Grid/RowSfx"]
+process_mode = 3
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "0.0 дБ"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LblEngines" type="Label" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+text = "Двигатели"
+vertical_alignment = 1
+
+[node name="RowEngines" type="HBoxContainer" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+
+[node name="SldEngines" type="HSlider" parent="Panel/VBox/Grid/RowEngines"]
+process_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = -50.0
+max_value = 6.0
+step = 0.5
+allow_greater = true
+
+[node name="LblEnginesVal" type="Label" parent="Panel/VBox/Grid/RowEngines"]
+process_mode = 3
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "-2.0 дБ"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="LblAmbient" type="Label" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+text = "Эмбиент"
+vertical_alignment = 1
+
+[node name="RowAmbient" type="HBoxContainer" parent="Panel/VBox/Grid"]
+process_mode = 3
+layout_mode = 2
+
+[node name="SldAmbient" type="HSlider" parent="Panel/VBox/Grid/RowAmbient"]
+process_mode = 3
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+min_value = -50.0
+max_value = 6.0
+step = 0.5
+allow_greater = true
+
+[node name="LblAmbientVal" type="Label" parent="Panel/VBox/Grid/RowAmbient"]
+process_mode = 3
+layout_mode = 2
+custom_minimum_size = Vector2(56, 0)
+text = "-4.0 дБ"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BtnReset" type="Button" parent="Panel/VBox"]
+process_mode = 3
+layout_mode = 2
+mouse_filter = 0
+text = "Сбросить по умолчанию"
+
+[node name="BtnBack" type="Button" parent="Panel/VBox"]
+process_mode = 3
+layout_mode = 2
+mouse_filter = 0
+text = "Назад"
+
+[connection signal="value_changed" from="Panel/VBox/Grid/RowMaster/SldMaster" to="." method="OnMasterChanged"]
+[connection signal="value_changed" from="Panel/VBox/Grid/RowSfx/SldSfx" to="." method="OnSfxChanged"]
+[connection signal="value_changed" from="Panel/VBox/Grid/RowEngines/SldEngines" to="." method="OnEnginesChanged"]
+[connection signal="value_changed" from="Panel/VBox/Grid/RowAmbient/SldAmbient" to="." method="OnAmbientChanged"]
+[connection signal="pressed" from="Panel/VBox/BtnReset" to="." method="OnReset"]
+[connection signal="pressed" from="Panel/VBox/BtnBack" to="." method="OnBack"]

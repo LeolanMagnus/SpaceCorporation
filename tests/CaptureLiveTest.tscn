@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://tests/CaptureLiveTest.cs" id="1_test"]
-[ext_resource type="PackedScene" path="res://scenes/Main.tscn" id="2_main"]
+[ext_resource type="PackedScene" path="res://scenes/main/Main.tscn" id="2_main"]
 
 ; Живой тест frame-plan шага 4: «малый внутри большого держит дистанцию».
 ; Корень — Node, Main инстансится как в Stage5Test: миру нужен реальный

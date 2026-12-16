@@ -14,7 +14,7 @@
 > Автотест `tests/Stage1Test.tscn` — **89 проверок, 0 падений** (`./run-tests.sh`).
 > Отклонения от плана в конце файла («Итоги этапа»).
 > **Шаг 1.6 (переработка):** `Main.tscn` переписана на инстансы отдельных сцен, игрок-капсула
-> со своей камерой вынесен в `scenes/Player.tscn` и крепится к кораблю через `AttachPoint`
+> со своей камерой вынесен в `scenes/player/Player.tscn` и крепится к кораблю через `AttachPoint`
 > (см. конец файла). Узлы `Camera3D`/`WorldEnvironment` из корня `Main` убраны.
 
 ---
@@ -23,7 +23,7 @@
 
 - [x] `project.godot` в корне рабочей директории (`F:\petprojects\SpaceCorporation`), тип **.NET**
       (в проекте должны появиться `SpaceCorporation.csproj` и solution).
-- [x] Стартовая сцена: `scenes/Main.tscn`.
+- [x] Стартовая сцена: `scenes/main/Main.tscn`.
 - [x] `Main.tscn` (корень — `Node3D` "Main"):
       - `WorldEnvironment` + `DirectionalLight3D` (чтобы геометрия была видна),
       - `Camera3D` (временно, без управления — до этапа 2),
@@ -57,7 +57,7 @@
 
 ## Шаг 1.2 — DebugLayer: оболочка UI (3–4 ч) — ядро этапа
 
-Файл: `scripts/debug/DebugLayer.cs` (класс `CanvasLayer`), сцена `scenes/DebugLayer.tscn`.
+Файл: `scripts/debug/DebugLayer.cs` (класс `CanvasLayer`), сцена `scenes/debug/DebugLayer.tscn`.
 
 Структура узлов:
 ```
@@ -120,7 +120,7 @@ DebugLayer (CanvasLayer, Layer = 10, ProcessMode = Always)
 
 Нужен, чтобы к этапу 2 не переделывать сцену.
 
-- [x] `PlayerShip` → **вынесен в отдельную сцену `scenes/Ship.tscn`** (шаг 1.6): `RigidBody3D` +
+- [x] `PlayerShip` → **вынесен в отдельную сцену `scenes/ships/Ship.tscn`** (шаг 1.6): `RigidBody3D` +
       `BoxMesh` + `CollisionShape3D`, `GravityScale = 0`,
       `LinearDamp = 0`, `AngularDamp = 1.5`, слой Ship / маска Station+Target.
 - [x] `scripts/core/DebugInfoBus.cs` — сингловый узел-«шина», через который системы
@@ -143,8 +143,8 @@ DebugLayer (CanvasLayer, Layer = 10, ProcessMode = Always)
 ```
 project.godot            // gravity = 0, input map (debug_toggle = F3), слои коллизий
 SpaceCorporation.csproj
-scenes/Main.tscn
-scenes/DebugLayer.tscn
+scenes/main/Main.tscn
+scenes/debug/DebugLayer.tscn
 scripts/core/CollisionLayers.cs
 scripts/core/DebugInfoBus.cs
 scripts/debug/DebugLayer.cs
@@ -197,12 +197,12 @@ scripts/debug/DebugLayer.cs
 ```
 project.godot                 // gravity = 0, debug_toggle = F3, 6 именованных слоёв, autoload DebugInfoBus
 SpaceCorporation.csproj       // Godot.NET.Sdk/4.7.2, net8.0
-scenes/Main.tscn              // только инстаны сцен: Environment, TestStand, Ship, Player, DebugLayer
-scenes/Environment.tscn       // WorldEnvironment (небо) + DirectionalLight3D; камеры здесь нет
-scenes/Player.tscn            // CharacterBody3D-капсула + Body/CollisionShape3D + CameraRig/Camera3D
-scenes/Ship.tscn              // RigidBody3D: Hull, CollisionShape3D, Muzzle, AttachPoints/Seat
-scenes/TestStand.tscn         // StaticBody3D (слой Station) + StandPoint — точка «пол станции»
-scenes/DebugLayer.tscn        // всё дерево UI: DebugRoot, BtnDebugMode, DebugPanel, VBox, LblDebugInfo,
+scenes/main/Main.tscn              // только инстаны сцен: Environment, TestStand, Ship, Player, DebugLayer
+scenes/environment/Environment.tscn       // WorldEnvironment (небо) + DirectionalLight3D; камеры здесь нет
+scenes/player/Player.tscn            // CharacterBody3D-капсула + Body/CollisionShape3D + CameraRig/Camera3D
+scenes/ships/Ship.tscn              // RigidBody3D: Hull, CollisionShape3D, Muzzle, AttachPoints/Seat
+scenes/environment/TestStand.tscn         // StaticBody3D (слой Station) + StandPoint — точка «пол станции»
+scenes/debug/DebugLayer.tscn        // всё дерево UI: DebugRoot, BtnDebugMode, DebugPanel, VBox, LblDebugInfo,
                               // Separator, ChkPauseWorld («Pause world»), Buttons; связи pressed/toggled
 scripts/core/CollisionLayers.cs
 scripts/core/DebugInfoBus.cs  // autoload-сингл: шина кнопок и debug-info
@@ -217,7 +217,7 @@ run-tests.sh                  // dotnet build + godot --headless прогон т
 
 Отличия и дополнения к плану:
 
-1. **Весь статический UI живёт в `scenes/DebugLayer.tscn`** — дерево из шага 1.2 описано узлами
+1. **Весь статический UI живёт в `scenes/debug/DebugLayer.tscn`** — дерево из шага 1.2 описано узлами
    (`DebugRoot` → `BtnDebugMode` + `DebugPanel` → `VBox` → `LblDebugInfo`, `Separator`, `Buttons`),
    там же заданы позиции, размеры, `process_mode = Always`, `mouse_filter` (Ignore на фоне, Stop на
    кнопке и панели) и зелёный цвет текста через `theme_override_colors/font_color`.
@@ -252,10 +252,10 @@ run-tests.sh                  // dotnet build + godot --headless прогон т
 
 1. **`Main.tscn` больше не содержит узлов** — только пять инстансов: `Environment`, `TestStand`,
    `Ship`, `Player`, `DebugLayer`. Камера и свет из корня `Main` удалены.
-2. **`scenes/Player.tscn`** — `CharacterBody3D` (капсула `radius 0.3 / height 1.8`) + `Body`/
+2. **`scenes/player/Player.tscn`** — `CharacterBody3D` (капсула `radius 0.3 / height 1.8`) + `Body`/
    `CollisionShape3D` + `CameraRig/Camera3D`. Камера — **потомок капсулы**, поэтому привязана к
    игроку автоматически: куда капсула, туда и камера.
-3. **`scenes/Ship.tscn`** (вместо самописного `PlayerShip` в `Main.tscn`) — `RigidBody3D` со всеми
+3. **`scenes/ships/Ship.tscn`** (вместо самописного `PlayerShip` в `Main.tscn`) — `RigidBody3D` со всеми
    настройками невесомости, `Muzzle` и узлом `AttachPoints/Seat`. `scripts/core/ShipStub.cs` удалён,
    вместо него `scripts/core/Ship.cs`.
 4. **Игрок крепится к кораблю не вложенностью узлов, а кодом**: `AttachPoint` (Kind `Seat` /
@@ -271,7 +271,7 @@ run-tests.sh                  // dotnet build + godot --headless прогон т
    `AttachPoint.Kind.Floor` + точка `TestStand/StandPoint` уже демонстрируют крепление к другой
    сцене. Маска коллизий игрока намеренно **без слоя Ship**, чтобы капсула в кабине не застревала
    в корпусе.
-7. **`scenes/Environment.tscn`** — `WorldEnvironment` (процедурное небо) + `DirectionalLight3D`.
+7. **`scenes/environment/Environment.tscn`** — `WorldEnvironment` (процедурное небо) + `DirectionalLight3D`.
 
 Проверка гипотезы (`tests/ProbeNest.tscn`, 5 проверок, все `ok=True`):
 

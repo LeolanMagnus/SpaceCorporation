@@ -37,7 +37,7 @@ public partial class ProbeHudTarget : Node
     public override void _Ready()
     {
         GetWindow().Size = new Vector2I(1152, 648); //.чтобы проверки клампа шли на реальном экране
-        _main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        _main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(_main);
     }
 

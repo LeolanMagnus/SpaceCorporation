@@ -7,7 +7,7 @@ namespace SpaceCorporation;
 /// скриншота: вместо пикселей проверяем, что новый слой прицела реально
 /// встроен в живой HUD и живёт по нужным правилам.
 ///
-/// Прогоняем НАСТОЯЩИЙ <c>scenes/Main.tscn</c> (offline) — тот самый, что
+/// Прогоняем НАСТОЯЩИЙ <c>scenes/main/Main.tscn</c> (offline) — тот самый, что
 /// запускается в игре, — и проверяем четыре вещи, которые скриншот доказывал
 /// бы глазами:
 ///
@@ -45,7 +45,7 @@ public partial class ProbeHudReticle : Node
     {
         GD.Print("=== ProbeHudReticle ===");
         GetWindow().Size = new Vector2I(1152, 648);
-        _main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        _main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(_main);
     }
 

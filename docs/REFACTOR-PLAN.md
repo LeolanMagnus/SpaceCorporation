@@ -54,7 +54,7 @@ scripts/ui/, scripts/debug/  без изменений
 - **`partial class` уже используется** — `Stage4Test` / `Stage4Test.Helpers.cs`, `Stage5Test` / `Stage5Test.Helpers.cs` (файл-хелпер как «отдельный partial того же драйвера, чтобы основной файл остался картой фаз»). Значит partial-декомпозиция — принятый стиль.
 - Внутри файлов уже есть секционные разделители `// ─── реестр кораблей ───` — их границы = естественные границы partial-файлов.
 - `SpaceCorporation.csproj`: `EnableDefaultCompileItems=false`, glob'ы `scripts/**/*.cs`, `tests/**/*.cs` — **перемещение файлов между папками безопасно для сборки**; Godot подхватывает новые `.uid` сам.
-- Ссылки в `.tscn` идут по `path` + иногда `uid` (см. `scenes/Ship.tscn`). При перемещении файла, на который есть `uid://`-ссылка, надо обновить путь в `.tscn` (Godot обычно чинит сам при перемещении через редактор, но мыmove'им через git — значит правим `.tscn` руками и/или потом `mcp_godot_update_project_uids`).
+- Ссылки в `.tscn` идут по `path` + иногда `uid` (см. `scenes/ships/Ship.tscn`). При перемещении файла, на который есть `uid://`-ссылка, надо обновить путь в `.tscn` (Godot обычно чинит сам при перемещении через редактор, но мыmove'им через git — значит правим `.tscn` руками и/или потом `mcp_godot_update_project_uids`).
 - Автостилы: `res://scripts/core/NetworkManager.cs` и др. прописаны в `[autoload]` project.godot — их пути менять нельзя (или менять вместе с project.godot).
 
 ## 1. Целевая структура папок

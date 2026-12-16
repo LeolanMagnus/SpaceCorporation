@@ -405,10 +405,10 @@ public partial class LiquidSpaceTest : Node3D
         // ── п.13: флаг ассиста в сети (реальный Ship + NetState) ────────────
         GD.Print("[LiquidSpaceTest] п.13: реплика флага и гейт RPC на реальном Ship");
         {
-            PackedScene shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+            PackedScene shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
             if (shipScene == null)
             {
-                Check(false, "п.13: не загрузился scenes/Ship.tscn");
+                Check(false, "п.13: не загрузился scenes/ships/Ship.tscn");
                 return;
             }
             Ship s = shipScene.Instantiate<Ship>();

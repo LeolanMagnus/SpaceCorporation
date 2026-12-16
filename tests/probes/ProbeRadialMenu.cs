@@ -27,7 +27,7 @@ public partial class ProbeRadialMenu : Node
 
     public override void _Ready()
     {
-        _main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        _main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(_main);
     }
 

@@ -3,7 +3,7 @@ using Godot;
 namespace SpaceCorporation;
 
 /// <summary>
-/// Орудие корабля как ОТДЕЛЬНАЯ сцена (<c>scenes/WeaponTurret.tscn</c>, этап «наводка»,
+/// Орудие корабля как ОТДЕЛЬНАЯ сцена (<c>scenes/interactables/WeaponTurret.tscn</c>, этап «наводка»,
 /// docs/weapon-aim-plan.md). Узел-компонент: башня с мешем + поворотный ствол.
 ///
 /// Структура сцены:

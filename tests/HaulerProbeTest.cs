@@ -16,7 +16,7 @@ public partial class HaulerProbeTest : Node
         // PROBE_SCENE unset/пусто ⇒ дефолтная hauler-сцена (раньше пустая
         // строка уходила в GD.Load и вешала цикл ошибкой каждый кадр).
         var probeScene = OS.GetEnvironment("PROBE_SCENE");
-        if (string.IsNullOrEmpty(probeScene)) probeScene = "res://scenes/ShipHauler.tscn";
+        if (string.IsNullOrEmpty(probeScene)) probeScene = "res://scenes/ships/ShipHauler.tscn";
         var ship = ((PackedScene)GD.Load(probeScene)).Instantiate<Ship>();
         ship.Name = "ProbeShip";
         ship.Freeze = true;

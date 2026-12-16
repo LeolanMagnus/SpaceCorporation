@@ -550,10 +550,10 @@ public partial class Stage2Test : Node3D
     {
         GD.Print("[Stage2Test] п.4-6: пилотирование на реальном Ship.tscn");
 
-        PackedScene shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        PackedScene shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (shipScene == null)
         {
-            Check(false, "п.4: не загрузился scenes/Ship.tscn");
+            Check(false, "п.4: не загрузился scenes/ships/Ship.tscn");
             Finish();
             return;
         }
@@ -698,7 +698,7 @@ public partial class Stage2Test : Node3D
             case 5:
                 if (_pilotFrames < 2) return;
 
-                PackedScene shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+                PackedScene shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
                 _ship = shipScene.Instantiate<Ship>();
                 _ship.Name = "AimShip";
                 _root.AddChild(_ship);
@@ -994,10 +994,10 @@ public partial class Stage2Test : Node3D
     {
         GD.Print("[Stage2Test] п.9-11: реконсиляция предсказания пилота");
 
-        PackedScene shipScene = GD.Load<PackedScene>("res://scenes/Ship.tscn");
+        PackedScene shipScene = GD.Load<PackedScene>("res://scenes/ships/Ship.tscn");
         if (shipScene == null)
         {
-            Check(false, "п.9: не загрузился scenes/Ship.tscn");
+            Check(false, "п.9: не загрузился scenes/ships/Ship.tscn");
             return;
         }
         Ship s = shipScene.Instantiate<Ship>();
@@ -1221,7 +1221,7 @@ public partial class Stage2Test : Node3D
             "п.12: дельта внутри лимита не трогается");
 
         // Живой Ship: мышь не должна поворачивать нос быстрее лимита корабля.
-        if (GD.Load<PackedScene>("res://scenes/Ship.tscn") is PackedScene lookScene)
+        if (GD.Load<PackedScene>("res://scenes/ships/Ship.tscn") is PackedScene lookScene)
         {
             // Предел задаётся ДО AddChild: `_Ready` переносит его в Flight сам —
             // так проверка подтверждает, что настройка корабля доходит до модели.
@@ -1365,7 +1365,7 @@ public partial class Stage2Test : Node3D
             Check(monotonic, "п.12b: |ω| убывает монотонно всё время после отпускания");
 
             // Корабль из каталога (живой курьер): раскрутка от Q/E — не «пинок».
-            if (GD.Load<PackedScene>("res://scenes/Ship.tscn") is PackedScene riseScene)
+            if (GD.Load<PackedScene>("res://scenes/ships/Ship.tscn") is PackedScene riseScene)
             {
                 Ship s3 = riseScene.Instantiate<Ship>();
                 AddChild(s3);
@@ -1430,7 +1430,7 @@ public partial class Stage2Test : Node3D
                  "аналоговая команда ниже потолка рамы");
         // ======================================================================
         {
-            if (GD.Load<PackedScene>("res://scenes/Ship.tscn") is PackedScene mScene)
+            if (GD.Load<PackedScene>("res://scenes/ships/Ship.tscn") is PackedScene mScene)
             {
                 Ship s4 = mScene.Instantiate<Ship>();
                 AddChild(s4);

@@ -232,15 +232,12 @@ public partial class Airlock : Node3D
 
     private PanelButton _pendingRefuseButton;
 
-    /// <summary>Пересчёт кнопок под состояние шлюза. Решение ТЗ: кнопки
-    /// ВСЕГДА кликабельны — недоступное действие показывает отказ красным
-    /// «ОТКАЗАНО» + причина, а не молча игнорирует.</summary>
+    /// <summary>Тексты кнопок НЕ перезаписываются: подписи живут в сцене
+    /// (<c>scenes/interactables/PanelButton.tscn</c> задаёт стиль и текст, владелец задаёт
+    /// текст через Text-свойства инстансов). Здесь — только точка расширения
+    /// для состояний, если когда-нибудь понадобятся сменные подписи.</summary>
     private void RefreshButtons()
     {
-        if (_extButton != null) _extButton.SetText("Открыть наружный люк");
-        if (_intButton != null) _intButton.SetText("Открыть внутренний люк");
-        if (_insideInButton != null) _insideInButton.SetText("Внутренняя");
-        if (_insideExtButton != null) _insideExtButton.SetText("Наружная");
     }
 
     private static void SetDoor(StaticBody3D door, bool open)
@@ -306,16 +303,15 @@ public partial class Airlock : Node3D
             Inside = IsInsideWorld(pl.GlobalPosition),
             OnBoots = senderBoots,
         };
-        // Смысл нажатия по позиции отправителя: снаружи панели «открыть шлюз»
-        // — правило открывает ВНУТРЕННЮЮ дверь (единственный путь из корабля:
-        // наружная остаётся закрыта, интерлок сохраняется); внутри коробки
-        // ext-кнопка — прямой выход в космос (CycleOut), int-кнопка — выход
-        // в кабину (CycleIn).
+        // Смысл нажатия по позиции отправителя: ext-кнопка («Открыть наружный
+        // люк») снаружи при закрытой наружной — это ВХОД в шлюз: интерлок
+        // запрещает открыть наружную при закрытой внутренней, поэтому
+        // снаружи ext-кнопка всегда открывает ВНУТРЕННЮЮ дверь (единственный
+        // путь в шлюз; прямого открытия ext из кабины у правила нет).
+        // Внутри ext — выход в космос (CycleOut), int — выход в кабину (CycleIn).
         var eff = action;
         if (action == HatchAction.OpenExternal)
             eff = s.Inside ? HatchAction.CycleOut : HatchAction.OpenInternal;
-        else if (action == HatchAction.OpenInternal)
-            eff = s.Inside ? HatchAction.CycleIn : HatchAction.OpenInternal;
         var d = AirlockCycle.Evaluate(s, eff);
         if (!d.Allowed)
         {

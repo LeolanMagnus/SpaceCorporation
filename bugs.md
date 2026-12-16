@@ -7,7 +7,7 @@
 ## BUG-001 — Дебаг-панель уезжает за экран, текст и подпись чекбокса невидимы
 
 - **Статус:** fixed
-- **Компонент:** `scenes/DebugLayer.tscn` (DebugLayer, этап 1)
+- **Компонент:** `scenes/debug/DebugLayer.tscn` (DebugLayer, этап 1)
 - **Симптом:** при нажатии F3 и открытии панели дебаг-меню: поля тёмные и без текста,
   окно панели выезжает за пределы экрана (за левый край), чекбокс паузы без подписи.
 - **Причина:** у `LblDebugInfo` информационный текст (FPS/camera + строки Ship/Player/Net)
@@ -33,7 +33,7 @@
 ## BUG-002 — Кнопки дебаг-меню уезжают за нижний край экрана
 
 - **Статус:** fixed
-- **Компонент:** `scenes/DebugLayer.tscn` + `scripts/debug/DebugLayer.cs` (DebugLayer, этап 1)
+- **Компонент:** `scenes/debug/DebugLayer.tscn` + `scripts/debug/DebugLayer.cs` (DebugLayer, этап 1)
 - **Симптом:** при открытии дебаг-панели кнопки (`Start Server / Join / Disconnect / Test`
   и динамические из `RegisterDebugButton`) уходят за нижний край экрана — часть кнопок
   недоступна. Виноват и длинный debug-info текст: он растягивает VBox панели вниз.
@@ -102,7 +102,7 @@
 ## BUG-004 — Start Server: после удаления одиночного игрока экран гаснет (нет активной камеры)
 
 - **Статус:** fixed
-- **Компонент:** `scripts/core/WorldSpawner.cs` + `scenes/Player.tscn` (камера, §3.11 п.10)
+- **Компонент:** `scripts/core/WorldSpawner.cs` + `scenes/player/Player.tscn` (камера, §3.11 п.10)
 - **Симптом:** при нажатии `Start Server` в дебаг-меню мир пропадает из виду — экран
   чёрный/пустой («игрок не видит сцену»), хотя процесс жив и сервер поднялся.
 - **Причина:** единственная `Camera3D` во всём проекте живёт внутри `Player.tscn`
@@ -717,7 +717,7 @@
 - **Статус:** fixed
 - **Компонент:** `scripts/entities/Ship.Combat.cs`, `Ship.PilotCam.cs`
   (ShipMouseCatcher), `Ship.Sync.cs`, `ShipHealthState.cs`,
-  `scenes/ShipHealthReplication.tres` (Этап 6.1, шаг 4–5)
+  `scenes/ships/ShipHealthReplication.tres` (Этап 6.1, шаг 4–5)
 - **Симптом:** (а) попадало не туда, куда наведена марка прицела — промахи/
   попадания «ниже центра» экрана: урон шёл строго по носу корабля, а курсор
   пилота смотрел в другую точку; (б) одиночный клик ЛКМ — единственный

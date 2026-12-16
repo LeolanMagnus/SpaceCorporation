@@ -24,7 +24,7 @@ public partial class ProbeHudStatus : Node
 
     public override void _Ready()
     {
-        var main = GD.Load<PackedScene>("res://scenes/Main.tscn").Instantiate();
+        var main = GD.Load<PackedScene>("res://scenes/main/Main.tscn").Instantiate();
         AddChild(main);
     }
 

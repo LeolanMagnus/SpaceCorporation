@@ -6,7 +6,7 @@
 > Основан на уже готовых подсистемах: EVA-блок C (режимы `Seat / Jetpack /
 > Boots`, `docs/eva-plan.md`), палубы-примитивы Блока F (слои `Deck`/`BootsMask`
 > в `CollisionLayers.cs`, заготовки `Decks/DeckHull` + `Decks/DeckInterior` уже
-> есть в `scenes/Ship.tscn`), точки крепления `AttachPoint` с сетевым адресом
+> есть в `scenes/ships/Ship.tscn`), точки крепления `AttachPoint` с сетевым адресом
 > `(OwnerNetId, NetId)` и серверной сделкой `RequestAttach/ApplyAttach`.
 
 ## 0. Что уже есть и что это меняет
@@ -302,7 +302,7 @@
 ### Шаг 10 — Типовая сцена шлюза `Airlock.tscn` + «шлюзование»
 
 **Сцена (переиспользуемая, одинаковая у корабля и станции):**
-`scenes/Airlock.tscn` — коробка **1×1 м в плане, высота 2 м**:
+`scenes/interactables/Airlock.tscn` — коробка **1×1 м в плане, высота 2 м**:
 - `Airlock : Node3D` (потомок hull корабля / корпуса станции ⇒ едет с ним);
 - корпус-обшивка: `StaticBody3D` со стенками (слой `Ship`/`Deck` по шагу 0),
   проёмы — в противоположных торцах;

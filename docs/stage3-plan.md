@@ -18,7 +18,7 @@
 |---|---|---|
 | Транспорт выстрела | `rpc_id(1, "RequestFire", aimPoint, tick)` — один RPC | `RpcSubmitInput` (`Ship.cs:946-947`) идёт `Reliable, Channel 1`, хотя план стадии 2 предписывал вводу `Unreliable, Channel 2` (`stage2-plan.md:151-152`, §1.3; rework §2.3 строка 390 и §2.9 строка 753); канал 2 (`ChannelCount = 3`, `NetworkManager.cs:53`) объявлен и **не используется** |
 | Откуда берётся прицел | клиент шлёт `aimPoint` (мировую точку) | у клиента нет права на мировую геометрию: `Ship` — авторитет сервера (`Freeze = (auth != 1)`), пилот рисует hull по **своему предсказанию**, и расхождение с сервером nonzero при лаге (порог `ReconcileThreshold = 0.3`, `Ship.cs:178`) |
-| Свойство HP | `TargetHealth` через `MultiplayerSynchronizer` | конфиг репликации — `.tres` с путями **через двоеточие** (`NetState:NetPosition`), иначе ресурс пустой (замечено в `scenes/ShipReplication.tres`); `replication_interval` в Godot 4.7 для `OnChange` не работает → частоту задаёт гейт публикации на сервере |
+| Свойство HP | `TargetHealth` через `MultiplayerSynchronizer` | конфиг репликации — `.tres` с путями **через двоеточие** (`NetState:NetPosition`), иначе ресурс пустой (замечено в `scenes/ships/ShipReplication.tres`); `replication_interval` в Godot 4.7 для `OnChange` не работает → частоту задаёт гейт публикации на сервере |
 
 **Почему это нельзя оставить как есть.** Буквальное «клиент прислал `aimPoint` —
 сервер в него и попал» означает, что клиент, у которого корабль на 0.3 м впереди
@@ -127,16 +127,16 @@
       Проверка: `./run-tests.sh` даёт ровно те же 104 assert'а, что и до правок.
 
 - [x] **3.1 — `Target.tscn` + `TargetState` + `TargetReplication.tres` + реестр.**
-      Файлы: `scenes/Target.tscn`, `scripts/core/TargetState.cs`,
-      `scenes/TargetReplication.tres`, методы `RegisterTarget`/`UnregisterTarget`/
+      Файлы: `scenes/target/Target.tscn`, `scripts/core/TargetState.cs`,
+      `scenes/target/TargetReplication.tres`, методы `RegisterTarget`/`UnregisterTarget`/
       `FindTarget` в `NetworkManager`.
       **Ловушка из стадии 2, обязательная к повтору:** пути в `.tres` — через
       двоеточие (`TargetState:Hp`), заголовок — `[gd_resource ...]`,
       `replication_mode = 2` (OnChange), `spawn = true` для `TargetNetId`/`Hp`/
       `MaxHp`. Иначе конфиг пустой и HP молча не доезжает
-      (`scenes/ShipReplication.tres`, комментарий про `get_subname_count() == 0`).
+      (`scenes/ships/ShipReplication.tres`, комментарий про `get_subname_count() == 0`).
       Регистрация спавнабельной сцены — в `WorldSpawner._Ready` рядом с
-      `AddSpawnableScene("res://scenes/Ship.tscn")` (`WorldSpawner.cs:69-70`).
+      `AddSpawnableScene("res://scenes/ships/Ship.tscn")` (`WorldSpawner.cs:69-70`).
       Проверка: новый автотест `res://tests/Stage3Test.tscn` п.14 — сервер спавнит
       мишень, у неё `TargetNetId != 0`, `FindTarget(id)` возвращает узел,
       `Hp == MaxHp`; п.15 — сервер меняет `Hp`, и через N кадров реплика
@@ -159,7 +159,7 @@
       (`RigidBody3D._input` вьюпорт зовёт только при пикинге — вывод стадии 2,
       `stage2-plan` 2.2, отклонение 1). Гейты: `IsLocalPilot && !IsInteractionMode
       && AimOnShip(pos)` (тот же гейт, что у доворота носа, `Ship.cs:750-778`).
-      Луч: `MeshInstance3D`-цилиндр/полоса от `Muzzle` (`scenes/Ship.tscn:59`,
+      Луч: `MeshInstance3D`-цилиндр/полоса от `Muzzle` (`scenes/ships/Ship.tscn:59`,
       `Position = (0,0,-2)`) в точку прицела, `AimingBeamLifetime = 0.2f`,
       белый `emission`. Локально **без** попадания: картинка не знает, был ли хит.
       Проверка: п.17 — после шва `TestFireRequest()` у корабля есть живой узел
