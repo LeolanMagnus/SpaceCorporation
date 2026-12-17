@@ -1,25 +1,25 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://duc6b7brpdh8b"]
 
-[ext_resource type="Script" path="res://scripts/entities/Door.cs" id="1_door"]
+[ext_resource type="Script" uid="uid://ci4mlgtqitjo8" path="res://scripts/entities/Door.cs" id="1_door"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door"]
 size = Vector3(1.2, 2.2, 0.1)
 
+[sub_resource type="StandardMaterial3D" id="Mat_internal"]
+albedo_color = Color(0.14461148, 0.55609775, 0.2852829, 1)
+roughness = 0.5
+
 [sub_resource type="BoxMesh" id="BoxMesh_door"]
 size = Vector3(1.2, 2.2, 0.1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_internal"]
-albedo_color = Color(0.85, 0.15, 0.12, 1)
-roughness = 0.5
-
-[node name="Door" type="StaticBody3D"]
+[node name="Door" type="StaticBody3D" unique_id=1657060882]
 collision_layer = 256
 collision_mask = 0
 script = ExtResource("1_door")
 
-[node name="Shape" type="CollisionShape3D" parent="."]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=1368654399]
 shape = SubResource("BoxShape3D_door")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_door")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=540346541]
 material_override = SubResource("Mat_internal")
+mesh = SubResource("BoxMesh_door")

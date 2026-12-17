@@ -1,0 +1,35 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/ShipAudio.cs" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://dptv3ym5htnxl" path="res://assets/audio/engine_loop.wav" id="2_engine"]
+[ext_resource type="AudioStream" uid="uid://c4a5vawmadl4v" path="res://assets/audio/rcs_loop.wav" id="3_rcs"]
+
+; Узел звука корабля (docs/audio-plan.md §2, шаг 5): оба loop-плеера объявлены
+; В СЦЕНЕ, а не генерируются кодом — поток, шина и 3D-настройки видны и правятся
+; в редакторе. `Ship` по-прежнему создаёт этот узел кодом (`AddChild`) — так его
+; получают все спавнящиеся корабли; `ShipAudio._Ready` подхватывает объявленные
+; плееры и только если их нет, делает свои (старый путь).
+;
+; Шина «Rcs» создаётся кодом (`ShipAudio.EnsureRcsBus`) и несёт AudioEffectPanner
+; для панорамы RCS (сопло против ускорения: A → звук справа).
+[node name="ShipAudio" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="MainEngineLoop" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_engine")
+bus = &"Engines"
+volume_db = -80.0
+max_distance = 260.0
+attenuation_model = 1
+max_db = -2.0
+attenuation = 0.0
+
+[node name="RcsLoop" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_rcs")
+bus = &"Rcs"
+volume_db = -80.0
+max_distance = 260.0
+attenuation_model = 1
+max_db = -2.0
+attenuation = 0.0
+panning_strength = 0.0

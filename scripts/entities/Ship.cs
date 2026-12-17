@@ -32,8 +32,10 @@ public partial class Ship : RigidBody3D
     /// NetworkManager читает из него ShipNetId.</summary>
     public NetState? Net { get; private set; }
 
-    /// <summary>Истинный авторитет узла на этом пиру (кэш ApplyAuthority).</summary>
-    protected bool HasAuthority { get; private set; }
+    /// <summary>Истинный авторитет узла на этом пиру (кэш ApplyAuthority). Публичен:
+    /// читается звуком (`ShipAudio`) — сервер с внешним пилотом берёт кадр
+    /// из очереди пилота, а не со своих (несуществующих) клавиш.</summary>
+    public bool HasAuthority { get; private set; }
 
     /// <summary>Последний известный пилот корабля (id пира; 1 = сервер/автопилот).
     /// Обновляется на всех пирах через `ApplyPilot`; нужен, чтобы при отстёжке
@@ -630,12 +632,18 @@ public partial class Ship : RigidBody3D
 
         ApplyAuthority();
 
-        // Звук корабля (docs/audio-plan.md шаг 5): узел создаём КОДОМ, а не в
-        // .tscn — тогда он есть у КАЖДОГО спавнящегося корабля (offline/сервер/
-        // клиент) без ручной правки сцены и без хрупких uid. Узел — чистый
-        // слушатель: читает AppliedMask/DamageTakenCount родителя, пишет звук,
-        // ничего не меняет в игре → автотесты и сеть к нему не чувствительны.
-        AddChild(new ShipAudio());
+        // Звук корабля (docs/audio-plan.md шаг 5): сам узел создаём КОДОМ —
+        // тогда он есть у КАЖДОГО спавнящегося корабля (offline/сервер/клиент)
+        // без ручной правки каждой сцены спавна. Но плееры живут НЕ в коде, а в
+        // сцене `scenes/audio/ShipAudio.tscn` (поток/шина/3D-настройки видны в
+        // редакторе): инстансируем её и вставляем инстанс под себя. Инстанс
+        // узла — чистый слушатель: читает AppliedMask/DamageTakenCount родителя,
+        // пишет звук, ничего не меняет в игре → автотесты и сеть не чувствительны.
+        var audioScene = GD.Load<PackedScene>("res://scenes/audio/ShipAudio.tscn");
+        if (audioScene != null)
+            AddChild(audioScene.Instantiate<ShipAudio>());
+        else
+            AddChild(new ShipAudio()); // фолбэк: сцена не загружена
 
         // Ключ источника — Ship#{ShipNetId} (§3.1 п.6): при нескольких кораблях два
         // узла с именем "Ship" зальют в шину один ключ, и половина мира исчезнет из
@@ -876,10 +884,20 @@ public partial class Ship : RigidBody3D
     /// крейсер по предикату маски (cruise-capture-plan §2).</summary>
     private uint _lastFrameMask;
 
+    /// <summary>Кадр, ИНТЕГРИРОВАННЫЙ на последнем физшаге этого узла: у
+    /// локального пилота — его собственный кадр (клавиатура + мышь), у сервера
+    /// с внешним пилотом — кадр из очереди пилота, у наблюдателя — кадр с
+    /// репликой AppliedMask. Читается звуком (`ShipAudio`): раньше звук брал
+    /// только `ServerInputFrame`, который заполняется лишь сервером с внешним
+    /// пилотом, — у локального пилота маска всегда была 0 и RCS молчал
+    /// (баг «не слышно РСУ и WASD»).</summary>
+    public InputFrame LastStepFrame { get; private set; }
+
     /// <summary>Запомнить маску потреблённого шага и вернуть кадр как есть.</summary>
     private InputFrame CacheFrameMask(InputFrame f)
     {
         _lastFrameMask = f.Mask;
+        LastStepFrame = f;
         return f;
     }
 

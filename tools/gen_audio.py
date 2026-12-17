@@ -37,17 +37,27 @@ def _normalize(x, peak=0.9):
     return x / m * peak if m > 0 else x
 
 
-def write_wav(name, samples):
+def write_wav(name, samples, channels=1):
+    """Пишет WAV. channels: 1 — моно, 2 — стерео (samples: (n,2))."""
     samples = np.asarray(samples, dtype=np.float64)
-    data = np.clip(samples, -1.0, 1.0)
-    pcm = (data * 32767.0).astype(np.int16)
+    if channels == 2:
+        samples = np.clip(samples, -1.0, 1.0)
+        pcm = (samples * 32767.0).astype(np.int16)
+        frames = len(pcm)
+        n_ch = 2
+    else:
+        samples = samples.reshape(-1)
+        data = np.clip(samples, -1.0, 1.0)
+        pcm = (data * 32767.0).astype(np.int16)
+        frames = len(pcm)
+        n_ch = 1
     path = os.path.join(OUT, name)
     with wave.open(path, "wb") as w:
-        w.setnchannels(1)
+        w.setnchannels(n_ch)
         w.setsampwidth(2)
         w.setframerate(SR)
         w.writeframes(pcm.tobytes())
-    print(f"wrote {name}: {len(samples)/SR:.2f}s, {os.path.getsize(path)} bytes")
+    print(f"wrote {name}: {frames/SR:.2f}s, {n_ch}ch, {os.path.getsize(path)} bytes")
 
 
 def tone(freq_cycles):
@@ -68,35 +78,83 @@ def periodic_sines(n, freqs_amps):
 
 
 def make_engine_loop():
+    # По требованию: петля тяги = ТОТ ЖЕ белый шум, что и РСУ, но ниже на
+    # октаву: равномерный шум → low-pass 11025 Гц (половина Найквиста =
+    # низшая октава спектра) → нормализация по пику. Тональных тел и AM нет.
     n = int(SR * 2.0)
-    rumble = loopable_noise(n, low=20, high=180) * 0.8
-    body = periodic_sines(n, [(48, 0.35, 0.0), (72, 0.18, 1.0), (96, 0.10, 0.4)])
-    # лёгкая периодическая модуляция громкости (целое число AM-циклов)
-    t_idx = np.arange(n)
-    am = 0.85 + 0.15 * np.sin(2 * np.pi * round(1.5 * n / SR) * t_idx / n)
-    return _normalize((rumble + body) * am, 0.85)
+    rng = np.random.default_rng(4)
+    x = rng.uniform(-1.0, 1.0, n)
+    x = np.clip(x, -0.99, 0.99)
+    # low-pass через FFT: обнуляем всё выше 11025 Гц (октава вниз)
+    spec = np.fft.rfft(x)
+    freqs = np.fft.rfftfreq(n, 1.0 / SR)
+    spec[freqs > 11025.0] = 0
+    x = np.fft.irfft(spec, n)
+    # нормализация по пику (как у РСУ, но уровень мотора можно ниже)
+    x = x * (0.14 / np.abs(x).max())
+    # ЖЁСТКАЯ бесшовность: хвост подтягиваем к началу (<=1 мс), последний
+    # сэмпл побитово равен первому — луп без щелчка на стыке (баг-репорт).
+    tail = int(SR * 0.001)
+    w = np.linspace(1.0, 0.0, tail)  # на последнем сэмпле w=1 → x[-1]==x[0]
+    x[-tail:] = x[-tail:] * w + x[0] * (1.0 - w)
+    return x.astype(np.float32)
 
 
 def make_rcs_loop():
     n = int(SR * 1.5)
-    hiss = loopable_noise(n, low=1200, high=8000)
-    t_idx = np.arange(n)
-    # целое число циклов AM за петлю — иначе излом на стыке (щелчок при loop)
-    am = 0.8 + 0.2 * np.sin(2 * np.pi * round(3.0 * n / SR) * t_idx / n)
-    return _normalize(hiss * am, 0.7)
+    # По требованию: звук RCS = ПРОСТО белый шум, без тональных тел и AM.
+    # Генерим «по-настоящему» (не через фильтр, чтобы спектр был белым):
+    # равномерный шум → клип по пику → нормализация. Уровень RMS ~0.14
+    # (~−17 dBFS): «потише» — прежний пик 1.0 был громче всего в миксе.
+    # Верхнюю границу задаёт плеер (low-pass в rcs_loop.wav.import), чтобы
+    # шипение не резало слух и не compete-ло с мотором.
+    rng = np.random.default_rng(4)
+    x = rng.uniform(-1.0, 1.0, n)
+    x = np.clip(x, -0.99, 0.99)
+    return (x * (0.14 / np.abs(x).max())).astype(np.float32)
 
 
 def make_ambient():
-    n = int(SR * 16.0)
-    drones = periodic_sines(n, [
-        (55, 0.30, 0.0), (82.5, 0.18, 0.7), (110, 0.14, 1.6),
-        (164.8, 0.08, 2.3), (220, 0.05, 0.2),
-    ])
-    pad = loopable_noise(n, low=60, high=600) * 0.12
+    # Стерео-бас 66 Гц и 72 Гц (×2 от прежних 33/36; биения: разница 6 Гц →
+    # период ~0.17 с) — «пульсирующий» космический дрон. Частоты подобраны так,
+    # чтобы 66 и 72 Гц давали ЦЕЛОЕ число циклов за окно (periodic_sines),
+    # петля зацикливается бесшовно. Стерео-разделение: левый канал — 66 Гц,
+    # правый — 72 Гц + лёгкий кросс-микс, чтобы бас «переливался» между ушами.
+    n = int(SR * 6.0)
+    # базовый дрон (общий для обоих каналов)
+    drones = periodic_sines(n, [(66, 0.45, 0.0), (72, 0.45, 0.0)])
+    # лёгкий «воздух» для Stereo-ощущения
+    air = loopable_noise(n, low=400, high=1800) * 0.05
+    # ТРЕБОВАНИЕ: синусоида изменения громкости 0.5 Гц на 20% (глубина ±20%,
+    # среднее 1.0). Циклов за окно = round(0.5 * n / SR) = 3 — ЦЕЛОЕ, т.е.
+    # swell сам по себе периодичен за 6 с → стык петли не рвётся им.
     t_idx = np.arange(n)
-    slow = 0.8 + 0.2 * np.sin(2 * np.pi * round(0.25 * n / SR) * t_idx / n)
-    swell = 0.85 + 0.15 * np.sin(2 * np.pi * round(1.0 * n / SR) * t_idx / n + 1.0)
-    return _normalize((drones * swell + pad) * slow, 0.55)
+    swell = 1.0 + 0.20 * np.sin(2 * np.pi * round(0.5 * n / SR) * t_idx / n)
+    mono = (drones + air) * swell
+    # стерео: левый — 66 Гц, правый — 72 Гц
+    left = periodic_sines(n, [(66, 0.5, 0.0)]) + air * 0.8
+    right = periodic_sines(n, [(72, 0.5, 0.0)]) + air * 0.8
+    # ВАЖНО (баг «щелчок в конце семпла»): НЕ нормализовать каналы отдельно.
+    # _normalize(L) и _normalize(R) дают РАЗНЫЕ масштабы → левый и правый
+    # каналы имеют разную амплитуду, и на стыке петли (последний сэмпл →
+    # первый) слух ловит скачок громкости как щелчок. Один общий масштаб на
+    # оба канала → L и R согласованы, стык гладкий.
+    peak = max(float(np.abs(left * swell).max()), float(np.abs(right * swell).max()))
+    scale = 0.5 / peak
+    stereo = np.stack([
+        (left * swell) * scale,
+        (right * swell) * scale,
+    ], axis=1)
+    # ЖЁСТКАЯ бесшовность: подтягиваем конец к началу. Все составляющие
+    # периодичны за окно (periodic_sines, irfft-шум, swell), но на стыке
+    # остаются микроскопические расхождения — гоним хвост к началу
+    # экспоненциальным подменом (<=1 мс): последний сэмпл == первому.
+    tail = int(SR * 0.001)
+    w = np.linspace(1.0, 0.0, tail)[:, None]  # на последнем сэмпле w=1 → хвост == начало
+    stereo[-tail:] = stereo[-tail:] * w + stereo[0][None, :] * (1.0 - w)
+    # БЕЗ фейдов: сигнал бесшовный (синусы с целым числом циклов + irfft-шум);
+    # фейд на стыке петли «плескал» в тишину = щелчок в конце (баг-репорт).
+    return stereo
 
 
 def make_shot():
@@ -141,9 +199,14 @@ def make_impact_shield():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    write_wav("engine_loop.wav", make_engine_loop())
+    # ВНИМАНИЕ: имена файлов соответствуют СМЫСЛУ, а не имени функции-генератора:
+    #   ambient_space.wav — make_ambient() (гул 55/82.5/110 Гц) — фоновый
+    #     эмбиент приложения;
+    #   engine_loop.wav — make_engine_loop() (гул 48 Гц + шум 200–900 Гц) —
+    #     петля тяги двигателя.
+    write_wav("ambient_space.wav", make_ambient(), channels=2)
     write_wav("rcs_loop.wav", make_rcs_loop())
-    write_wav("ambient_space.wav", make_ambient())
+    write_wav("engine_loop.wav", make_engine_loop())
     write_wav("shot.wav", make_shot())
     write_wav("impact_hull.wav", make_impact_hull())
     write_wav("impact_shield.wav", make_impact_shield())

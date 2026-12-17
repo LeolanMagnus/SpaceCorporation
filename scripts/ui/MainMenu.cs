@@ -30,6 +30,10 @@ public partial class MainMenu : CanvasLayer
 
     private bool _wePausedTheTree;
 
+    // Курсор: при открытом меню (например, в FPS-ботинках с Captured-мышью)
+    // нужен видимый; при закрытии возвращаем прежний режим.
+    private Input.MouseModeEnum _mouseModeBeforeOpen = Input.MouseModeEnum.Visible;
+
     public override void _Ready()
     {
         _root = GetNode<Control>("Root");
@@ -68,6 +72,20 @@ public partial class MainMenu : CanvasLayer
         _root.Visible = true;
         _settings.CloseMenu();
         ApplyPause();
+        // Курсор: в FPS-ботинках мышь Captured — меню без курсора неокликабельно.
+        // Прежний режим запоминаем, при Close возвращаем (EnterTree покрывает
+        // и сцену, которая стартует сразу с открытым меню).
+        if (!NetworkManager.IsHeadlessCli()
+            && Input.MouseMode != Input.MouseModeEnum.Visible)
+        {
+            _mouseModeBeforeOpen = Input.MouseMode;
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
+    }
+
+    public override void _EnterTree()
+    {
+        if (IsOpen) OpenMenu(); // сцена могла стартовать с открытым меню
     }
 
     /// <summary>Закрыть Esc-меню (и вложенные настройки).</summary>
@@ -78,6 +96,9 @@ public partial class MainMenu : CanvasLayer
         _settings.CloseMenu();
         ReleasePause();
     }
+
+    /// <summary>Кнопка «Выход»: закрыть приложение.</summary>
+    private void OnQuit() => GetTree().Quit();
 
     /// <summary>Кнопка «Debug»: закрыть меню и открыть дебаг-панель.</summary>
     private void OnDebug()
@@ -127,5 +148,10 @@ public partial class MainMenu : CanvasLayer
             GetTree().Paused = false;
             _wePausedTheTree = false;
         }
+        // Курсор — обратно к режиму, который был до открытия (ботинки/пилот сами
+        // переставят его дальше своим ApplyBootsMouseCapture/Ship.PilotCam).
+        if (!NetworkManager.IsHeadlessCli()
+            && Input.MouseMode == Input.MouseModeEnum.Visible)
+            Input.MouseMode = _mouseModeBeforeOpen;
     }
 }

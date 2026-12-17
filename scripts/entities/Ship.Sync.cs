@@ -88,8 +88,11 @@ public partial class Ship : RigidBody3D
                 // `_lastAcceptedPilotTick` (тик последнего ПРИНЯТОГО, но ещё не применённого).
                 // Пилот, глянув в свой след предсказаний на этом тике, сравнивает
                 // однородные состояния — честная ошибка предсказания без упреждения.
-                Net.AppliedTick = (int)_serverAppliedTick;
-                Net.AppliedMask = _serverInput.Mask;
+            Net.AppliedTick = (int)_serverAppliedTick;
+            Net.AppliedMask = _serverInput.Mask;
+            // Звук наблюдателя (ShipAudio) берёт кадр только из LastStepFrame —
+            // для не-пилота без авторитета это кадр с реплики авторитета.
+            LastStepFrame = InputFrame.FromMask(0, _serverInput.Mask);
             }
 
             // Диагностика §2.6: dequeue vs sticky на сервере (временная).

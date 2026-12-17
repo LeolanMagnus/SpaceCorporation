@@ -76,8 +76,15 @@ layout_mode = 2
 mouse_filter = 0
 text = "Продолжить"
 
+[node name="BtnQuit" type="Button" parent="Root/Panel/VBox"]
+process_mode = 3
+layout_mode = 2
+mouse_filter = 0
+text = "Выход"
+
 [node name="SettingsMenu" parent="." instance=ExtResource("2_settings")]
 
 [connection signal="pressed" from="Root/Panel/VBox/BtnDebug" to="." method="OnDebug"]
 [connection signal="pressed" from="Root/Panel/VBox/BtnSettings" to="." method="OnSettings"]
 [connection signal="pressed" from="Root/Panel/VBox/BtnResume" to="." method="Close"]
+[connection signal="pressed" from="Root/Panel/VBox/BtnQuit" to="." method="OnQuit"]

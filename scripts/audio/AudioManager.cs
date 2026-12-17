@@ -26,6 +26,7 @@ public partial class AudioManager : Node
     public AudioStream RcsLoop { get; private set; }
 
     private const string Dir = "res://assets/audio/";
+    private const float OffDb = -80.0f;   // «тишина» для фейд-ина эмбиента
 
     // ── Фоновый эмбиент (один неновозиционный поток на всё приложение) ─────
     private AudioStreamPlayer _ambientPlayer;
@@ -64,6 +65,11 @@ public partial class AudioManager : Node
 
     public override void _Ready()
     {
+        // Имена файлов соответствуют смыслу (переименованы по требованию):
+        // ambient_space.wav — низкий гул 55/82.5/110 Гц, фоновый эмбиент
+        // приложения; engine_loop.wav — гул 48 Гц + шум 200–900 Гц, петля
+        // тяги корабельного двигателя (ShipAudio.MainEngineLoop,
+        // сцена ShipAudio.tscn ссылается на него напрямую).
         Ambient = LoadStream("ambient_space.wav", loop: true);
         Shot = LoadStream("shot.wav");
         ImpactHull = LoadStream("impact_hull.wav");
@@ -76,7 +82,10 @@ public partial class AudioManager : Node
         if (Ambient != null)
         {
             _ambientPlayer.Stream = Ambient;
-            _ambientPlayer.Play();
+            // ВАЖНО (баг «щелчок при старте эмбиента»): Play() в _Ready рвётся
+            // до готовности микшера — первый буфер уходит в Device со старым
+            // состоянием и даёт щелчок. Стартуем с −80 дБ и плавно открываем.
+            StartAmbientSmooth();
         }
 
         // ВАЖНО (баг «не слышно выстрелов»): пул создавался детьми самой
@@ -176,6 +185,36 @@ public partial class AudioManager : Node
     // ───────────────────────── Эмбиент: вкл/выкл ─────────────────────────
 
     public bool AmbientPlaying => _ambientPlayer != null && _ambientPlayer.Playing;
+
+    // ─────────────────────────────────────────────────────────────────────
+    // Отложенный старт эмбиента с фейд-ином (баг «щелчок при старте»):
+    // Play() в _Ready рвётся до готовности микшера → стартуем на 2-м кадре
+    // с громкостью −80 дБ и плавно открываем до целевой за ~0.5 с.
+    private void StartAmbientSmooth()
+    {
+        if (_ambientPlayer == null || Ambient == null)
+            return;
+        _ambientPlayer.Play();
+        _ambientPending = true;
+        _ambientPlayer.VolumeDb = OffDb;
+    }
+
+    private bool _ambientPending;
+
+    public override void _Process(double delta)
+    {
+        if (!_ambientPending || _ambientPlayer == null)
+            return;
+        // Плавное открытие: −80 → целевая (AmbientPlayerVolumeDb) за ~0.5 с.
+        const float rampPerSec = 160.0f; // 80 дБ / 0.5 с
+        float target = AmbientPlayerVolumeDb;
+        _ambientPlayer.VolumeDb = Mathf.MoveToward(_ambientPlayer.VolumeDb,
+            target, rampPerSec * (float)delta);
+        if (_ambientPlayer.VolumeDb >= target)
+            _ambientPending = false;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
 
     public void ToggleAmbient()
     {

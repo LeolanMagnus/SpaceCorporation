@@ -2,7 +2,7 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bghh7ulpbkbsj"
+uid="uid://dlsqq2qs035f0"
 path="res://.godot/imported/ambient_space.wav-893e66e18dae7b6ed33487a12401fb6c.sample"
 
 [deps]
@@ -18,7 +18,7 @@ force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false
 edit/normalize=false
-edit/loop_mode=0
+edit/loop_mode=1
 edit/loop_begin=0
 edit/loop_end=-1
 compress/mode=2
