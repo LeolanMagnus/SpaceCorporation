@@ -652,6 +652,34 @@ Reparent) + переиспользование в `Ship.Capture.cs` / `Ship.Ride
 `Ship.Decks`.
 **Шов.** DeckHudTest (11 проверок: CABIN/HULL/STATION/NONE + captured-суффикс).
 
+## П.10 Фракции — opinion-матрица, модификаторы, дипломатия — `scripts/net/FactionRelations.cs`, `scripts/core/FactionRelationsCore.cs`
+**Идея.** Мир разбит на 3 рода (`FactionId`: Crystal/Liquid/Gas + None).
+У каждой неупорядоченной пары паразитирует `RelationPair`: opinion ±200
+(клиппинг), флаги `AtWar`/`InAlliance`/`NonAggressionPact` (взаимоисключающие),
+модификаторы из каталога (`FactionModifierCatalog`: War/Alliance/Nap/raid-
+эскалация и т.п.). Opinion пары = OpinionRaw (модификаторы) + quest-дельты.
+Статус пары выводится opinion'ом (`FactionRelationsCore.StatusOf`: −60…+60 —
+Neutral, ниже — Hostile, выше — Friendly).
+**Правило (авторитет).** `RegisterAttack(attacker, victim)`: эпизод «атаковали
+корабль» — −1 opinion паре, окно 20 с (`FactionModifierOps.ApplyAttackEpisode`,
+таймеры `FactionTimers`); `RegisterShipDestroyed` — −10 за эпизод. Война
+возможна только без союза (Q3), NAP исткает по таймеру. Инициализация 3×3
+(`InitStartingRelations`): Liquid-Gas союз, Crystal-Gas война, Liquid-Crystal NAP.
+**Репликация.** Дельта `RpcFactionOpinionSync` (канал 1, reliable) при каждом
+изменении на сервере; клиент запрашивает полный снимок при подключении
+(`RequestFullSnapshot` из `NetworkManager.OnConnectedToServer`) и применяет
+`ApplySnapshot`. UI только читает (`RelationTo`/`FactionIdOfNetId`) и шлёт
+запросы (Esc-кнопки DiplomacyPanel).
+**UI.** Статусная раскраска: `HudTheme.RelationColorOf`, блипы радара,
+TargetOverlay-маркеры; матрица отношений — `DiplomacyPanel.cs` (кнопка в
+Esc-меню); F3-строка «Faction: …» + кнопки «Spawn Factions Rig»/«Declare War»/
+«Break Alliance»/«Cycle Faction».
+**Тест-риг.** `scripts/debug/FactionsTestRig.cs` — 3×3 корабля по родам +
+станция + мишени; запускается ТОЛЬКО явно (`-- --factions-rig` или F3-кнопка),
+автоматический спавн ломал бы подсчёт сущностей тест-сцен (дефект D1).
+**Шов.** `tests/FactionsCoreTest.tscn` — 94/94 (каталог, клиппинг, статусы,
+война/НАП/союз, эскалация, истечение, quest-дельты, round-trip снимка).
+
 ## Что НЕ делается в фазе 2 (по плану)
 - `HabitableVolume` в `ShipTypeSpec` (двухпалубные из каталога) — следующий этап;
 - полная репликация состояния дверей шлюза между пирами (`Airlock.cs` локальный);

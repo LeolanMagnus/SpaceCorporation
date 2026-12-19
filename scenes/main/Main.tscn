@@ -30,6 +30,22 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -10)
 [node name="Spawn4" type="Marker3D" parent="SpawnPoints" unique_id=474052999]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.9, 10)
 
+; ── FACTIONS-plan §8.1: маркеры NPC-фракций (FactionsTestRig спавнит отсюда) ──
+[node name="NpcCrystalCenter" type="Marker3D" parent="SpawnPoints" unique_id=101]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140, 8, -60)
+
+[node name="NpcLiquidCenter" type="Marker3D" parent="SpawnPoints" unique_id=102]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 8, 40)
+
+[node name="NpcGasCenter" type="Marker3D" parent="SpawnPoints" unique_id=103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 8, -150)
+
+[node name="NpcStation" type="Marker3D" parent="SpawnPoints" unique_id=104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 4, 90)
+
+[node name="NpcTestArena" type="Marker3D" parent="SpawnPoints" unique_id=105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -30)
+
 [node name="GameRoot" type="Node3D" parent="." unique_id=1242639619]
 script = ExtResource("6_spawner")
 

@@ -20,6 +20,7 @@ NetworkManager="*res://scripts/net/NetworkManager.cs"
 DebugInfoBus="*res://scripts/core/DebugInfoBus.cs"
 HudEventBus="*res://scripts/ui/HudEventBus.cs"
 AudioManager="*res://scripts/audio/AudioManager.cs"
+FactionRelations="*res://scripts/net/FactionRelations.cs"
 
 [display]
 

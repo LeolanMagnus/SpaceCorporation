@@ -39,6 +39,10 @@ public struct RadarContact
     public Vec3 AbsVel;
     /// <summary>Фракция ((Faction)FactionValue): 0 Neutral / 1 Player / 2 Hostile.</summary>
     public byte Faction;
+    /// <summary>Род цели ((FactionId)FactionIdValue, FACTIONS-plan Этап C):
+    /// 0 = нет рода (дикий). Цвет блипа/маркера считается по статусу к игроку
+    /// (HudTheme.RelationColorOf), род — только оттенок нейтрального.</summary>
+    public byte FactionIdValue;
     /// <summary>Форма маркера (<see cref="RadarShape"/>).</summary>
     public byte Shape;
     /// <summary>Контакт выбран пилотом (TargetingService) — рамка на панели.</summary>

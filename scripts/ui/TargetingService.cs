@@ -24,6 +24,11 @@ public partial class TargetingService : Node
     /// целью; 0 = Neutral.</summary>
     public byte TargetFaction { get; private set; }
 
+    /// <summary>Род текущей цели ((FactionId), FACTIONS-plan Этап C): для
+    /// статусной раскраски HUD/радара; 0 = нет рода. Пишется там же, где
+    /// <see cref="TargetFaction"/> (одна точка выхода на цель).</summary>
+    public byte TargetFactionId { get; private set; }
+
     /// <summary>Мировая позиция цели: у Node3D — своя; у TargetState (Node) —
     /// у родительского тела Target.tscn. false — позицию взять негде.</summary>
     public static bool WorldPosOf(Node n, out Vector3 pos)
@@ -71,6 +76,7 @@ public partial class TargetingService : Node
         TargetNode = candidates[idx].Node;
         TargetName = candidates[idx].Name;
         TargetFaction = candidates[idx].Faction; //.пара (узел, фракция) — одной точкой выхода
+        TargetFactionId = candidates[idx].FactionId;
         return true;
     }
 
@@ -80,6 +86,18 @@ public partial class TargetingService : Node
         TargetNode = null;
         TargetName = "";
         TargetFaction = (byte)Faction.Neutral;
+        TargetFactionId = (byte)FactionId.None;
+    }
+
+    /// <summary>Род цели (FactionId) — единая точка выхода для статусной
+    /// раскраски (FACTIONS-plan Этап C). None = нет рода / дикий.</summary>
+    public static FactionId FactionIdOf(Node node)
+    {
+        if (node == null || !GodotObject.IsInstanceValid(node)) return FactionId.None;
+        if (node is Ship s) return (FactionId)(s.Net?.FactionIdValue ?? (byte)FactionId.None);
+        if (node is TargetState t) return (FactionId)t.FactionIdValue;
+        if (node is StationState st) return (FactionId)st.FactionIdValue;
+        return FactionId.None;
     }
 
     /// <summary>Выбрать цель по сетевому адресу (клик по блипу радара, R3):
@@ -99,6 +117,7 @@ public partial class TargetingService : Node
             TargetNode = ship;
             TargetName = spec.DisplayName;
             TargetFaction = ship.Net?.FactionValue ?? (byte)Faction.Neutral;
+            TargetFactionId = (byte)FactionIdOf(ship);
             return true;
         }
         if (nm.FindTarget(netId) is TargetState t && GodotObject.IsInstanceValid(t) && t.Hp > 0)
@@ -106,6 +125,7 @@ public partial class TargetingService : Node
             TargetNode = t;
             TargetName = $"Target #{t.TargetNetId}";
             TargetFaction = t.FactionValue;
+            TargetFactionId = (byte)t.FactionIdValue;
             return true;
         }
         // Станции (targeting-plan): тоже цели — клик по square-метке радара/оверлея.
@@ -114,6 +134,7 @@ public partial class TargetingService : Node
             TargetNode = st;
             TargetName = $"Station #{st.StationNetId}";
             TargetFaction = (byte)Faction.Neutral;
+            TargetFactionId = (byte)st.FactionIdValue;
             return true;
         }
         return false;
@@ -136,7 +157,7 @@ public partial class TargetingService : Node
         return true;
     }
 
-    private record struct Candidate(Node Node, string Name, Vector3 Pos, byte Faction);
+    private record struct Candidate(Node Node, string Name, Vector3 Pos, byte Faction, byte FactionId);
 
     /// <summary>Корабли (живые, не свой) + мишени (живые), отсортированные по
     /// углу к направлению камеры, затем по дистанции.</summary>
@@ -162,7 +183,8 @@ public partial class TargetingService : Node
                 continue; // мёртвый корабль — не цель
             var spec = ShipStatCatalog.FindByByte(ship.Net?.ShipTypeValue ?? (byte)ShipType.Courier);
             list.Add(new Candidate(ship, spec.DisplayName, ship.GlobalPosition,
-                ship.Net?.FactionValue ?? (byte)Faction.Neutral)); //.фракция из реплики (H4)
+                ship.Net?.FactionValue ?? (byte)Faction.Neutral,
+                (byte)FactionIdOf(ship))); //.фракция/род из реплики (H4 + FACTIONS C)
         }
 
         foreach (var (id, t) in nm.Targets)
@@ -171,7 +193,7 @@ public partial class TargetingService : Node
                 continue;
             if (!WorldPosOf(t, out Vector3 tpos))
                 continue;
-            list.Add(new Candidate(t, $"Target #{t.TargetNetId}", tpos, t.FactionValue));
+            list.Add(new Candidate(t, $"Target #{t.TargetNetId}", tpos, t.FactionValue, t.FactionIdValue));
         }
 
         // Станции (targeting-plan): участвуют и в Tab-цикле, и в клик-захвате.
@@ -181,7 +203,8 @@ public partial class TargetingService : Node
                 continue;
             if (!WorldPosOf(st, out Vector3 spos))
                 continue;
-            list.Add(new Candidate(st, $"Station #{st.StationNetId}", spos, (byte)Faction.Neutral));
+            list.Add(new Candidate(st, $"Station #{st.StationNetId}", spos,
+                (byte)Faction.Neutral, (byte)st.FactionIdValue));
         }
 
         list.Sort((a, b) =>

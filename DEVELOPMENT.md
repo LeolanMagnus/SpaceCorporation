@@ -1325,6 +1325,49 @@ HEAD без правок фазы, кандидат починки отдель�
 падает с MSB4062; собирать так:
 `CustomAfterMicrosoftCommonTargets= dotnet build`.
 
+## Этап — Фракции: opinion-матрица, модификаторы, HUD/радар/дипломатия ✅
+
+### Что сделано (FACTIONS-plan.md, этапы A–D)
+
+- **Ядро (этап A)** — чистое правило без узлов: `scripts/core/FactionIds.cs`
+  (`FactionId`/`FactionIdColor`/`RelationStatus`), `scripts/core/FactionRelationsCore.cs`
+  (`FactionRelationsCore`, `FactionModifierOps`, `FactionModifierCatalog`),
+  `scripts/core/FactionTimers.cs`, `scripts/core/QuestDeltas.cs`.
+  Баланс — в `scripts/core/FactionModifierCatalog.cs` (единственная точка).
+- **Сетевой слой** — `scripts/net/FactionRelations.cs` (autoload): пары
+  `RelationPair` (opinion ±200, флаги AtWar/Alliance/NAP, модификаторы),
+  стартовые отношения 3×3, авторитетные `RegisterAttack`/`RegisterShipDestroyed`
+  (−1 за эпизод, окно 20 с), таймеры истечения модификаторов, дельта
+  `RpcFactionOpinionSync` + полный снимок `RpcFactionSnapshotRequest/Response`
+  (клиент запрашивает в `OnConnectedToServer`).
+- **Спавн (этап B)** — `WorldSpawner.SpawnShipFromScene/SpawnStation/SpawnTarget`
+  принимают `FactionId` и пишут `FactionIdValue` в NetState; `Ship.Combat`
+  регистрирует эпизоды атаки/уничтожения.
+- **HUD/радар (этап C)** — `HudTheme.RelationColorOf/RelationColor`,
+  блипы радара красятся по роду (`RadarSource`/`RadarPanel`),
+  `TargetingService.TargetFactionId/FactionIdOf`, `TargetOverlay.MarkerColor`.
+- **Дипломатия (этап D)** — `scripts/ui/DiplomacyPanel.cs` (матрица 3×3,
+  opinion BBCode, модификаторы), кнопка в Esc-меню; `MainMenu` сбрасывает.
+- **Debug** — F3: строка «Faction: …» + кнопки «Spawn Factions Rig»,
+  «Declare War», «Break Alliance», «Cycle Faction».
+- **Тест-риг** — `scripts/debug/FactionsTestRig.cs`: 3×3 корабля
+  (Кристалл/Жидкость/Газ), станция Жидкости, 3 мишени — **только по явному
+  запуску** (`-- --factions-rig` или кнопка F3); автоматический спавн ломал
+  бы подсчёт сущностей тест-сцен (дефект D1, исправлен).
+- **Тест** — `tests/FactionsCoreTest.tscn`: 94/94 (каталог, клиппинг, статусы,
+  война/НАП/союз, эскалация набегов, истечение, quest-дельты, round-trip
+  снимок BuildSnapshot→ApplySnapshot). Включён в `run-all.sh`.
+
+### Проверка
+
+- `./run-tests.sh tests/FactionsCoreTest.tscn` — 94/94 OK.
+- `./run-all.sh` — 21 тест, все зелёные кроме предсуществующих (AirlockTest 2,
+  NetTest 1, Stage7Test 5 — падают и на чистом HEAD).
+- `run-net-demo.sh`: клиент получает снимок отношений (3 пары, род Crystal).
+- Offline `--factions-rig`: 9 NPC-кораблей + станция + 3 мишени спавнятся.
+
+### Журнал дефектов — FACTIONS-plan.md §10 (D1–D5)
+
 ## Как запустить и проверить
 
 ```

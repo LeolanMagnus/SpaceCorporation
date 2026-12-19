@@ -127,3 +127,12 @@ properties/13/replication_mode = 2
 properties/14/path = NodePath("NetState:CaptureTick")
 properties/14/spawn = true
 properties/14/replication_mode = 2
+
+; FACTIONS-plan (Этап A): род корабля (byte enum FactionId: 0=нет рода,
+; 1=Кристалл, 2=Жидкость, 3=Газ). Статичный транспорт, что у FactionValue:
+; спавн-снимок (spawn = true) + OnChange-дельта при редкой смене авторитетом
+; («Cycle Faction» дебаг-кнопка / NPC-фракция). Род влияет на дипломатию и
+; статусную раскраску (враги краснеют после атаки), а не на ролевой Faction.
+properties/15/path = NodePath("NetState:FactionIdValue")
+properties/15/spawn = true
+properties/15/replication_mode = 2

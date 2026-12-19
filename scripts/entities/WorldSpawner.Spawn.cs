@@ -61,6 +61,10 @@ public partial class WorldSpawner : Node3D
         // Станция (Этап 4, шаг 4.3): спавнится НА СТАРТЕ МИРА, не по кнопке —
         // пир, зашедший в середине сессии, обязан получить её спавн-снимком.
         SpawnStation(StationSpawnPos);
+        // FACTIONS-plan (Этап B): NPC-фракции + полигон мишеней НЕ спавнятся
+        // автоматически: тестовые сцены (Stage3/Stage4 и др.) инстансят
+        // Main.tscn и считают все сущности мира. Риг запускается явно из
+        // дебаг-панели (F3) или CLI-флагом `--factions-rig`.
         GD.Print("WorldSpawner: мир заспавнен (корабли раньше игроков, §2.4)");
     }
 
@@ -75,7 +79,7 @@ public partial class WorldSpawner : Node3D
     /// StartSinglePlayerWorld. Адрес выдаётся ДО AddChild (иначе первый
     /// спавн-снимок уйдёт с StationNetId = 0 — правила те же, что у мишеней
     /// §3.1 п.8). Позиция — после AddChild (§3.6).</summary>
-    public Station? SpawnStation(Vector3 position)
+    public Station? SpawnStation(Vector3 position, FactionId factionId = FactionId.None)
     {
         var nm = NetworkManager.Instance;
         if (nm != null && nm.Role == NetworkManager.NetRole.Client)
@@ -92,19 +96,21 @@ public partial class WorldSpawner : Node3D
             return null;
         }
         var body = scene.Instantiate<Station>();
-        NetworkManager.Instance?.AssignStationNetIdIfUnset(body.GetNode<StationState>("StationState"));
+        var state = body.GetNode<StationState>("StationState");
+        NetworkManager.Instance?.AssignStationNetIdIfUnset(state);
         body.Name = UniqueChildName("Station");
+        // FACTIONS-plan (Этап B): род станции — ДО AddChild (спавн-путь чтения
+        // при входе узла в дерево; для станции это OnChange-режим — запись вне
+        // дерева безопаснее: дельта не может опередиться/потеряться для пиров,
+        // подключившихся в момент спавна).
+        state.FactionIdValue = (byte)factionId;
         AddChild(body);
         body.GlobalPosition = position;
-        var state = body.GetNodeOrNull<StationState>("StationState");
-        if (state != null)
-        {
-            // Поза — в буфер состояния ДО отправки спавн-снимка: свойства с
-            // spawn = true читаются синхронизатором при входе узла в дерево,
-            // и пир обязан увидеть корректную позицию станции.
-            state.NetPosition = position;
-            state.NetRotation = body.GlobalTransform.Basis.GetRotationQuaternion();
-        }
+        // Поза — в буфер состояния ДО отправки спавн-снимка: свойства с
+        // spawn = true читаются синхронизатором при входе узла в дерево,
+        // и пир обязан увидеть корректную позицию станции.
+        state.NetPosition = position;
+        state.NetRotation = body.GlobalTransform.Basis.GetRotationQuaternion();
         return body;
     }
 
@@ -131,9 +137,15 @@ public partial class WorldSpawner : Node3D
     /// его в реплику NetState.ShipTypeValue ДО AddChild, и Ship._Ready строит по
     /// нему массу/габариты/цвет/базу полётной модели (у пиров тот же байт приезжает
     /// спавн-снимком репликации — spawn=true). По умолчанию — запись каталога
-    /// DefaultShip (курьер), см. scripts/core/ShipTypes.cs.</summary>
+    /// DefaultShip (курьер), см. scripts/core/ShipTypes.cs.
+    ///
+    /// <paramref name="factionId"/> — FACTIONS-plan (Этап B): род NPC-фракции
+    /// (NetState.FactionIdValue, спавн-снимок ДО AddChild). Игровые спавны
+    /// зовут без аргумента → None (род игрока задаётся «Cycle Faction» и живёт
+    /// в FactionRelations.PlayerFactionId).</summary>
     public Ship? SpawnShipFromScene(Vector3? position = null, string? nameOverride = null,
-                                    ShipType shipType = ShipStatCatalog.DefaultType)
+                                    ShipType shipType = ShipStatCatalog.DefaultType,
+                                    FactionId factionId = FactionId.None)
     {
         // Сцена — по типу из каталога (ShipStatCatalog.ScenePath): у каждого
         // типа своя сцена-наследник Ship.tscn со своим примитивным корпусом.
@@ -157,6 +169,10 @@ public partial class WorldSpawner : Node3D
         // читает свойства при входе узла в дерево). Пока все заспавненные корабли
         // — игроцкие; враждебные/союзные появятся с ботами.
         shipNetState.FactionValue = (byte)Faction.Player;
+        // FACTIONS-plan (Этап B): род корабля — тоже ДО AddChild. По умолчанию
+        // None; FactionsTestRig переопределяет род NPC-кораблей через
+        // SpawnShipFromScene(..., factionId) (Этап B §5.2 плана).
+        shipNetState.FactionIdValue = (byte)factionId;
         if (nameOverride != null)
             ship.Name = nameOverride;
         // BUG-008 (рецидив): первоначальный пилот пишем в реестр ДО AddChild.
@@ -198,8 +214,13 @@ public partial class WorldSpawner : Node3D
     /// §3.1 п.8), иначе первый снимок уйдёт с TargetNetId = 0 и RPC урона (шаг 3.6)
     /// не найдут цель. Позиция — после AddChild (§3.6: вне дерева get_global_transform
     /// печатает ERROR). Контейнер — сам WorldSpawner (spawn_path = «..» = GameRoot):
-    /// узлы, добавленные сюда, MultiplayerSpawner повторяет у всех пиров (как корабли).</summary>
-    public TargetState? SpawnTarget(Vector3 position)
+    /// узлы, добавленные сюда, MultiplayerSpawner повторяет у всех пиров (как корабли).
+    ///
+    /// <paramref name="factionId"/> — FACTIONS-plan (Этап B): род мишени
+    /// (byte enum FactionId, спавн-снимок ДО AddChild). «Жертвы» полигона
+    /// атакуются с родом Жидкости (Q4); мишени без рода (None) в дипломатию
+    /// не участвуют.</summary>
+    public TargetState? SpawnTarget(Vector3 position, FactionId factionId = FactionId.None)
     {
         var nm = NetworkManager.Instance;
         // Гейт по РОЛИ, а не по IsServer: в offline IsServer == false, и кнопка
@@ -226,6 +247,12 @@ public partial class WorldSpawner : Node3D
         // Этап H4 (hud-plan.md §1): фракция мишени — враждебная (маркер HUD
         // красится по фракции). Пишется ДО AddChild — спавн-снимок.
         tState.FactionValue = (byte)Faction.Hostile;
+        // FACTIONS-plan (Этап B): род мишени (byte enum FactionId). Мишени
+        // полигона «Атаковали корабль» (Q4) спавнятся с родом Жидкости — их
+        // обстрел начисляет атакующему инкрементальный модификатор; мишени без
+        // рода (None) в дипломатию не участвуют. Пишется ДО AddChild —
+        // спавн-снимок (тот же порядок, что у FactionValue выше).
+        tState.FactionIdValue = (byte)factionId;
         // Радар (radar-plan R2): поза — в буфер состояния ДО AddChild (тот же
         // порядок, что у станции в SpawnStationFromScene и фракции выше):
         // свойства со spawn=true читаются при входе узла в дерево, и RadarSource

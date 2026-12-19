@@ -55,3 +55,10 @@ properties/5/replication_mode = 2
 properties/6/path = NodePath("TargetState:FactionValue")
 properties/6/spawn = true
 properties/6/replication_mode = 2
+
+; FACTIONS-plan (Этап A): род мишени (byte enum FactionId). «Атаковали корабль»
+; не начисляется, если род мишени = None (Q4 плана). Пишет авторитет при
+; спавне (WorldSpawner.SpawnTarget); OnChange — редкая смена авторитетом.
+properties/7/path = NodePath("TargetState:FactionIdValue")
+properties/7/spawn = true
+properties/7/replication_mode = 2

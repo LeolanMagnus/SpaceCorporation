@@ -48,6 +48,10 @@ public partial class TargetState : Node
     // спавн-снимок + ON_CHANGE. Нужен HUD: маркер цели красится по фракции.
     [Export] public byte FactionValue { get; set; } = (byte)Faction.Neutral;
 
+    /// <summary>Род мишени (<c>(FactionId)FactionIdValue</c>), 0 = нет рода —
+    /// «Атаковали корабль» не начисляется (FACTIONS-plan Q4).</summary>
+    [Export] public byte FactionIdValue { get; set; } = (byte)FactionId.None;
+
     // Позиция/поворот/угловая скорость реплицируются (позиция/поворот — спавн-
     // снимок + дальнейшая синхронизация ON_CHANGE; угловая — всегда, для
     // интерполяции наблюдателем). У мишени в 3.1 авторитет её не двигает, но

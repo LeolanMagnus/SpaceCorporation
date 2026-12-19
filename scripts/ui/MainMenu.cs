@@ -24,6 +24,7 @@ public partial class MainMenu : CanvasLayer
 
     private Control _root = null!;
     private SettingsMenu _settings = null!;
+    private DiplomacyPanel _diplomacy = null!;
 
     /// <summary>Меню открыто (видим Root, не вложенную SettingsMenu).</summary>
     public bool IsOpen { get; private set; }
@@ -38,6 +39,8 @@ public partial class MainMenu : CanvasLayer
     {
         _root = GetNode<Control>("Root");
         _settings = GetNode<SettingsMenu>("SettingsMenu");
+        _diplomacy = new DiplomacyPanel { Name = "DiplomacyPanel" };
+        AddChild(_diplomacy);
 
         // Сохранённые громкости — в AudioServer до первого кадра; эмбиентную
         // player-громкость ApplySavedVolumes кладёт в AudioManager сам.
@@ -50,10 +53,16 @@ public partial class MainMenu : CanvasLayer
     {
         if (@event.IsActionPressed("ui_cancel"))
         {
-            // Сначала SettingsMenu: если открыто — Esc закрывает только его.
+            // Сначала вложенные панели: если открыта — Esc закрывает только её.
             if (_settings.Visible)
             {
                 _settings.CloseMenu();
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (_diplomacy.Visible)
+            {
+                _diplomacy.Close();
                 GetViewport().SetInputAsHandled();
                 return;
             }
@@ -71,6 +80,8 @@ public partial class MainMenu : CanvasLayer
         IsOpen = true;
         _root.Visible = true;
         _settings.CloseMenu();
+        if (_diplomacy != null)
+            _diplomacy.Visible = false;
         ApplyPause();
         // Курсор: в FPS-ботинках мышь Captured — меню без курсора неокликабельно.
         // Прежний режим запоминаем, при Close возвращаем (EnterTree покрывает
@@ -88,12 +99,14 @@ public partial class MainMenu : CanvasLayer
         if (IsOpen) OpenMenu(); // сцена могла стартовать с открытым меню
     }
 
-    /// <summary>Закрыть Esc-меню (и вложенные настройки).</summary>
+    /// <summary>Закрыть Esc-меню (и вложенные настройки/дипломатию).</summary>
     public void Close()
     {
         IsOpen = false;
         _root.Visible = false;
         _settings.CloseMenu();
+        if (_diplomacy != null)
+            _diplomacy.Visible = false;
         ReleasePause();
     }
 
@@ -112,6 +125,14 @@ public partial class MainMenu : CanvasLayer
     {
         _root.Visible = false;
         _settings.Open();
+    }
+
+    /// <summary>Кнопка «Дипломатия»: скрыть главное меню, показать панель
+    /// отношений (FACTIONS-этап D). Пауза/IsOpen не меняются.</summary>
+    private void OnDiplomacy()
+    {
+        _root.Visible = false;
+        _diplomacy.Open();
     }
 
     /// <summary>Вернуться из настроек в панель главного меню (пауза и IsOpen

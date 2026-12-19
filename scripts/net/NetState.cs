@@ -99,6 +99,18 @@ public partial class NetState : Node
     /// <summary>Фракция (<c>(Faction)FactionValue</c>), 0 = Neutral.</summary>
     [Export] public byte FactionValue { get; set; } = (byte)Faction.Neutral;
 
+    // ─────────────────── FACTIONS-plan Этап A: род фракции ───────────────────
+    // «Род» корабля (byte enum <c>FactionId</c>, 0 = None): кристаллы/жидкости/
+    // газы. Ортогонален ролевому FactionValue (Player/Hostile/Ally — закреплён
+    // навсегда): у корабля игрока FactionValue = Player, а FactionIdValue — его
+    // «род» (меняется дебаг-кнопкой «Cycle Faction»). Пишет ТОЛЬКО авторитет:
+    // спавнер при спавне (род NPC-фракции) и сервер при смене рода игрока.
+    // Транспорт — как у FactionValue: спавн-снимок + ON_CHANGE (редкое поле,
+    // в батч SnapshotBroadcaster не идёт — фиксированный формат записи).
+
+    /// <summary>Род корабля (<c>(FactionId)FactionIdValue</c>), 0 = нет рода.</summary>
+    [Export] public byte FactionIdValue { get; set; } = (byte)FactionId.None;
+
     // ── frame-plan шаг 6: захват (пузырь кадра-системы) ──────────────────────
     // Id корабля-родителя, чей кадр интегрирует это тело (0 = не захвачен).
     // Писатель — только авторитет (переход считает CaptureRules на сервере или

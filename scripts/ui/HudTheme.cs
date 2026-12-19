@@ -46,6 +46,51 @@ public static class HudTheme
             _ => FactionNeutral,
         };
 
+    // ─────────────── Этап C (FACTIONS-plan): статусная раскраска ───────────────
+    // Цвет цели определяется её ОТНОШЕНИЯМИ к игроку (война/союз/opinion ±
+    // RelationTolerance — Q2), а не ролевой фракцией. Род цели (FactionId)
+    // даёт только ОТТЕНОК нейтрального (серый→цвет рода), статус — красный/
+    // зелёный. Фолбэк: FactionRelations отсутствует (headless/тест) или род
+    // цели = None (дикий/безродный) — старая ролевая палитра.
+
+    /// <summary>Статусный красный (Hostile — война или opinion ниже порога).</summary>
+    public static readonly Color RelationHostile = new(0.95f, 0.35f, 0.30f);
+
+    /// <summary>Статусный зелёный (Friendly — союз или opinion выше порога).</summary>
+    public static readonly Color RelationFriendly = new(0.35f, 0.85f, 0.45f);
+
+    /// <summary>Базовый нейтральный (род неизвестен/None).</summary>
+    public static readonly Color RelationNeutral = new(0.65f, 0.68f, 0.72f);
+
+    /// <summary>Цвет по статусу отношений к игроку (None = нейтральный).</summary>
+    public static Color RelationColor(RelationStatus status) => status switch
+    {
+        RelationStatus.Hostile => RelationHostile,
+        RelationStatus.Friendly => RelationFriendly,
+        _ => RelationNeutral,
+    };
+
+    /// <summary>Статусный цвет цели: статус к игроку + род как оттенок
+    /// нейтрального. Фолбэк на ролевую палитру, еслиautoload нет или у цели
+    /// нет рода (дикий корабль — старый путь H4).</summary>
+    public static Color RelationColorOf(FactionId targetId, byte roleFaction)
+    {
+        var rel = FactionRelations.Instance;
+        if (rel == null || targetId == FactionId.None)
+            return FactionColor(roleFaction);
+        var status = rel.RelationTo(targetId);
+        return status == RelationStatus.Neutral
+            ? StatusNeutralColor(targetId)
+            : RelationColor(status);
+    }
+
+    /// <summary>Нейтральный с оттенком рода (Q2: между порогами — цвет рода
+    /// приглушённый; None — чистый серый).</summary>
+    private static Color StatusNeutralColor(FactionId targetId)
+        => targetId == FactionId.None
+            ? RelationNeutral
+            : FactionIdColor.ColorOf(targetId); // Color — struct: клон, мутаций нет
+
     // Заглушка радара (H5 заменит radar-plan).
     public static readonly Color RadarBg = new(0.04f, 0.07f, 0.10f, 0.85f);
     public static readonly Color RadarBorder = new(0.35f, 0.55f, 0.75f, 0.85f);

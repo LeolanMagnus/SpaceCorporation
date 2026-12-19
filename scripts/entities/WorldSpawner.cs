@@ -109,6 +109,24 @@ public partial class WorldSpawner : Node3D
         // породит у себя мишень, которую спавнер не повторяет (сервер-спавн).
         DebugInfoBus.RegisterDebugButton("Spawn Target", OnSpawnTargetButton);
         DebugInfoBus.RegisterDebugButton("Clear Targets", OnClearTargetsButton);
+
+        // FACTIONS-plan §8.2: NPC-фракции + полигон — только по явному запросу
+        // (CLI `--factions-rig` или дебаг-кнопка). Автоматически НЕ спавним:
+        // тестовые сцены инстансят Main.tscn и считают сущности мира.
+        if (NetworkManager.FactionsRigCli)
+            SpawnFactionRig();
+        DebugInfoBus.RegisterDebugButton("Spawn Factions Rig", SpawnFactionRig);
+    }
+
+    /// <summary>Кнопка дебаг-панели: NPC-фракции + полигон (авторитет).</summary>
+    private void SpawnFactionRig()
+    {
+        var nm = NetworkManager.Instance;
+        if (nm != null && nm.Role == NetworkManager.NetRole.Client)
+            return; // клиент — только приём снимков
+        var rig = new FactionsTestRig { Name = "FactionsTestRig" };
+        AddChild(rig);
+        rig.SpawnFactionRig();
     }
 
     public override void _ExitTree()

@@ -220,9 +220,11 @@ public partial class RadarPanel : Control
                            out Vector2 ground, out Vector2 p))
                 continue; // за контуром сферы — клиппинг
 
-            // R3: цвет — по фракции контакта (Player/Hostile/Neutral…),
-            // прозрачность — fade исчезнувших.
-            var color = HudTheme.FactionColor(b.Contact.Faction);
+            // R3/FACTIONS-этап C: цвет блипа — по статусу отношений цели к
+            // игроку (война/союз/opinion ± порог), род — только оттенок
+            // нейтрального; fade — прозрачность исчезнувших.
+            var color = HudTheme.RelationColorOf((FactionId)b.Contact.FactionIdValue,
+                b.Contact.Faction);
             color.A = b.Fade;
 
             // Подбитый контакт мигает (источник — ShipHealthState, через Damaged).

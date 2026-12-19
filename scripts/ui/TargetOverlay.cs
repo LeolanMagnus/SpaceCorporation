@@ -176,7 +176,10 @@ public partial class TargetOverlay : Control
 
         _panel.Visible = true;
         _pName.Text = _svc.TargetName;
-        _pName.AddThemeColorOverride("font_color", HudTheme.FactionColor(_svc.TargetFaction));
+        // FACTIONS-plan Этап C: имя цели — по статусу отношений к игроку
+        // (красный/зелёный/нейтральный с оттенком рода), не по роли.
+        _pName.AddThemeColorOverride("font_color",
+            HudTheme.RelationColorOf((FactionId)_svc.TargetFactionId, _svc.TargetFaction));
 
         if (maxHp > 0)
         {
@@ -218,8 +221,9 @@ public partial class TargetOverlay : Control
         float dist = cam.GlobalPosition.DistanceTo(wpos);
         _lbl.Visible = true;
         _lbl.Text = $"{_svc.TargetName}\n{FormatDist(dist)}";
-        // Цвет подписи цели — по её фракции (H4), как у прежнего маркера.
-        Color c = Skin != null && Skin.LabelColor.A > 0f ? Skin.LabelColor : HudTheme.FactionColor(_svc.TargetFaction);
+        // Цвет подписи цели — по статусу отношений к игроку (FACTIONS-этап C).
+        Color c = Skin != null && Skin.LabelColor.A > 0f ? Skin.LabelColor
+            : HudTheme.RelationColorOf((FactionId)_svc.TargetFactionId, _svc.TargetFaction);
         _lbl.AddThemeColorOverride("font_color", c);
         if (Skin != null)
             _lbl.AddThemeFontSizeOverride("font_size", Skin.LabelFontSize);
@@ -277,7 +281,7 @@ public partial class TargetOverlay : Control
 
             float r = fy * c.SizeRadius * skin.FramePadding * skin.AngularScale / dist;
             r = Mathf.Clamp(r, skin.FrameMinHalfPx, skin.FrameMaxHalfPx);
-            Color col = MarkerColor(c.Faction, c.Shape, c.ShipTypeValue, skin, locked: false);
+            Color col = MarkerColor(c.Faction, c.FactionIdValue, c.Shape, c.ShipTypeValue, skin, locked: false);
             float w = skin.CornerWidthThin;
 
             DrawContact(c.NetId, c.Shape, c.ShipTypeValue, wpos, camPos, fwd, right, up,
@@ -294,7 +298,7 @@ public partial class TargetOverlay : Control
             float dist = Mathf.Max(camPos.DistanceTo(wlock), 1f);
             float r = fy * sizeR * skin.FramePadding * skin.AngularScale / dist;
             r = Mathf.Clamp(r, skin.FrameMinHalfPx, skin.FrameMaxHalfPx);
-            Color col = MarkerColor(_svc.TargetFaction, shape, shipType, skin, locked: true);
+            Color col = MarkerColor(_svc.TargetFaction, _svc.TargetFactionId, shape, shipType, skin, locked: true);
             float w = skin.CornerWidthLocked;
 
             bool drawnOnScreen = false;
@@ -499,12 +503,12 @@ public partial class TargetOverlay : Control
     // ─────────────────────────────────────────────────────────────────────
 
     /// <summary>Цвет метки: Override (MarkerColor/LockColor, alpha>0) иначе
-    /// HudTheme.FactionColor(фракция).</summary>
-    private static Color MarkerColor(byte faction, byte shape, byte shipType, LockMarkerSkin skin, bool locked)
+    /// статус отношений цели к игроку (HudTheme.RelationColorOf, FACTIONS-этап C).</summary>
+    private static Color MarkerColor(byte faction, byte factionId, byte shape, byte shipType, LockMarkerSkin skin, bool locked)
     {
         if (locked && skin.LockColor.A > 0f) return skin.LockColor;
         if (!locked && skin.MarkerColor.A > 0f) return skin.MarkerColor;
-        return HudTheme.FactionColor(faction);
+        return HudTheme.RelationColorOf((FactionId)factionId, faction);
     }
 
     // ─────────────────────────────────────────────────────────────────────

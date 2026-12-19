@@ -81,6 +81,7 @@ Godot бинарь: `${GODOT:-/f/Godot_v4.7.2-stable_mono_win64/...console.exe}`
 | UI: HUD | `scripts/ui/HudLayer.cs`, `AlignOverlay.cs`, `DockArrow.cs`, `AimReticle.cs`, `RollHorizon.cs`, `AltitudeIndicator.cs`, `OffsetIndicator.cs` | MECHANICS §10 |
 | UI: таргетинг | `scripts/ui/TargetingService.cs`, `TargetOverlay.cs` | клавиша Y |
 | UI: радар | `scripts/ui/RadarModel.cs` (чистая), `RadarPanel.cs`, `RadarSource.cs` | дальность = Radar-модуль |
+| Фракции | `scripts/core/FactionRelationsCore.cs`, `scripts/net/FactionRelations.cs` (autoload), `scripts/ui/DiplomacyPanel.cs`, `scripts/debug/FactionsTestRig.cs` | opinion ±200, модификаторы, снимок отношений; MECHANICS §П.10; риг — только по явному запуску |
 | UI: коммлинк/радиоменю | `scripts/ui/CommlinkMenu.cs`, `HudEventBus.cs`, `RadialMenu.cs` | Tab = радиоменю |
 | Аудио | `scripts/audio/AudioManager.cs`, `ShipAudio.cs`, `assets/audio/` | docs/audio-plan.md |
 | UI: Esc-меню/настройки | `scenes/ui/MainMenu.tscn`, `scenes/ui/SettingsMenu.tscn`, `scripts/ui/MainMenu.cs`, `SettingsMenu.cs`; громкости — `user://settings.cfg` | Esc = ui_cancel; слайдеры Master/SFX/Engines/Ambient; DebugInfoBus.OpenDebugPanel → DebugLayer.OpenFromMenu |

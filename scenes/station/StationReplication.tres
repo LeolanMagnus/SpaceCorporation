@@ -56,3 +56,12 @@ properties/8/replication_mode = 2
 properties/9/path = NodePath("StationState:MaxShield")
 properties/9/spawn = true
 properties/9/replication_mode = 2
+
+; FACTIONS-plan (Этап A): род станции (byte enum FactionId: 0=нет рода,
+; 1=Кристалл, 2=Жидкость, 3=Газ). У станции есть «командир» (пассивный эквивалент
+; NPC-пилота, Q6 плана): станция реагирует на атаку так же, как корабль —
+; модификатор «Атаковали» начисляется атакующему от лица её рода. Род пишет
+; авторитет при спавне; транспорт — спавн-снимок (станция статика).
+properties/10/path = NodePath("StationState:FactionIdValue")
+properties/10/spawn = true
+properties/10/replication_mode = 0

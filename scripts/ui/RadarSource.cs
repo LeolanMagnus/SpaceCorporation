@@ -126,6 +126,7 @@ public partial class RadarSource : Node
                 RelVel = ToVec3(v - ownVel),
                 AbsVel = ToVec3(v), // мировая скорость корабля (экстраполяция оверлея)
                 Faction = net.FactionValue,
+                FactionIdValue = net.FactionIdValue,
                 Shape = RadarShape.Ship,
                 Damaged = health != null && health.Hp < health.MaxHp,
                 // frame-plan шаг 9: фаза захвата видна и наблюдателю — поле
@@ -149,6 +150,7 @@ public partial class RadarSource : Node
                 RelPos = ToVec3(t.NetPosition - center),
                 RelVel = Vec3.Zero,
                 Faction = t.FactionValue,
+                FactionIdValue = t.FactionIdValue,
                 Shape = RadarShape.Target,
                 Damaged = t.Hp < t.MaxHp,
                 // lock-оверлей: корпус мишени — куб 4×4×4 (Target.tscn),
@@ -168,6 +170,7 @@ public partial class RadarSource : Node
                 RelPos = ToVec3(st.NetPosition - center),
                 RelVel = Vec3.Zero,
                 Faction = (byte)Faction.Neutral,
+                FactionIdValue = st.FactionIdValue,
                 Shape = RadarShape.Station,
                 // lock-оверлей: цилиндр r=60 h=40 (Station.tscn) → √(60²+20²).
                 SizeRadius = StationSizeRadius,

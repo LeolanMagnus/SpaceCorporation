@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dtestfactionscore0"]
+
+[ext_resource type="Script" path="res://tests/FactionsCoreTest.cs" id="1_fct"]
+
+[node name="FactionsCoreTest" type="Node3D"]
+script = ExtResource("1_fct")

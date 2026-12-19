@@ -54,6 +54,11 @@ public partial class NetworkManager : Node
     /// С клиента god mode не включается: RPC нет вовсе.</summary>
     public static bool GodModeCli { get; set; }
 
+    /// <summary>FACTIONS-plan §8.2: NPC-фракции и полигон мишеней через CLI
+    /// (`-- --factions-rig`) — риг НЕ спавнится автоматически (ломал бы
+    /// подсчёт сущностей в тестовых сценах), только явным запросом.</summary>
+    public static bool FactionsRigCli { get; set; }
+
     /// <summary>Три канала ENet: 0 = снимки (unreliable), 1 = ввод/события (reliable),
     /// 2 = редкие крупные (спавн-данные). См. §2.1.</summary>
     public const int ChannelCount = 3;
@@ -256,6 +261,12 @@ public partial class NetworkManager : Node
                     // и включает god mode серверным методом (п.24).
                     GodModeCli = true;
                     break;
+                case "--factions-rig":
+                    // FACTIONS-plan §8.2: NPC-фракции + полигон мишеней в этом
+                    // процессе (только для ручных/демо-прогонов; тест-сцены не
+                    // передают флаг и видят «чистый» Main).
+                    FactionsRigCli = true;
+                    break;
                 case "--key":
                     // Явный playerKey для headless-стенда (§2.6): несколько клиентов
                     // в одном прогоне читают общий user://identity.cfg и получили бы
@@ -450,6 +461,9 @@ public partial class NetworkManager : Node
     {
         GD.Print($"NetworkManager: ConnectedToServer (self = {SelfId}) — запрошу спавн (шаг 6 плана)");
         RequestSpawn();
+        // Отношения фракций: клиент просит полный снимок у сервера (T2) —
+        // иначе у клиента нет ни пары, ни opinion, ни родa игрока.
+        FactionRelations.Instance?.RequestFullSnapshot();
     }
 
     private void OnConnectionFailed()

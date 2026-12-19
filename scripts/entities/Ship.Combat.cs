@@ -849,6 +849,12 @@ public partial class Ship : RigidBody3D
 
         // Вспышка и на сервере (хост видит мир; dedicated — безвредно).
         ShowHitFlash(hitPoint);
+
+        // FACTIONS-plan (Этап A, п.7): эпизод «Атаковали корабль» (Q4) —
+        // авторитет начисляет −1 за эпизод (окно 20 с) паре родов атакующего
+        // и жертвы. мишень без рода (None) — модификатор не начисляется.
+        FactionRelations.Instance?.RegisterAttack(
+            (FactionId)Net.FactionIdValue, (FactionId)target.FactionIdValue);
     }
 
     /// <summary>Фикс урона: попадание лазера по чужому кораблю. Этап 6, шаг 3
@@ -901,6 +907,13 @@ public partial class Ship : RigidBody3D
         if (health.Hp <= 0 && health.Owner != null && health.Owner.Net != null &&
             health.Owner.Net.ShipNetId != 0 && Net.ShipNetId != health.Owner.Net.ShipNetId)
         {
+            // FACTIONS-plan (Этап A, п.7): уничтожение корабля — отдельный
+            // инкрементальный модификатор «Уничтожен корабль» −10 (Q4), тем же
+            // окном эпизода, что и «Атаковали». Роды берём из корабельных
+            // NetState; ролевой Faction (Player/Hostile/Ally) здесь не Used.
+            FactionRelations.Instance?.RegisterShipDestroyed(
+                (FactionId)Net.FactionIdValue,
+                (FactionId)health.Owner.Net.FactionIdValue);
             GD.Print($"ship#{health.Owner.Net.ShipNetId} уничтожен выстрелом " +
                      $"ship#{Net.ShipNetId}");
             health.Owner.ServerDieShip();
@@ -935,6 +948,13 @@ public partial class Ship : RigidBody3D
                            $"shield {station.Shield}/{station.MaxShield}, " +
                            $"hull {station.Hp}/{station.MaxHp}");
         ShowHitFlash(hitPoint);
+
+        // FACTIONS-plan (Этап A, п.7, Q6): станция имеет «командира» (пассивный
+        // эквивалент NPC-пилота) — обстрел станции даёт тот же модификатор
+        // «Атаковали корабль», что и по кораблю. Станция без рода (None) —
+        // не участвует.
+        FactionRelations.Instance?.RegisterAttack(
+            (FactionId)Net.FactionIdValue, (FactionId)station.FactionIdValue);
     }
 
     /// <summary>Шаг 3.6: подтверждение попадания от сервера всем пирам.
