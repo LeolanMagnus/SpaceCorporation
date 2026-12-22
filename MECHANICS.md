@@ -335,7 +335,7 @@ EVA; Fuel/Battery реплицируются поза-пакетами → на�
 
 ---
 
-## 7. Шлюзы и двери (`Airlock.cs`, `Door.cs`, `Player.HatchCycle`)
+## 7. Шлюзы и двери (`Airlock.cs`, `Door.cs`, `AirlockCycle.cs`, `Player.Hatch.cs`)
 
 Типовой шлюз 1×1×2 м: наружная дверь (+Z, в космос) и внутренняя (−Z, в
 обитаемый объём), стены и двери — слой `Deck` (256): капсула в ботинках
@@ -343,9 +343,11 @@ EVA; Fuel/Battery реплицируются поза-пакетами → на�
 `StaticBody3D` с формой-заглушкой проёма: закрыта ⇒ коллизия включена, открыта
 ⇒ выключена + полотно сдвигается (визуал). Циклом шлюзования (наружная закрыта
 → разворот ногами к палубе → внутренняя открыта) управляет игрок
-(`HatchCycle`, подсказка по `F` ищет шлюзы группы `airlock`); условие старта —
-`IsSealed` (обе двери закрыты). Сетевой репликации дверей пока нет — логика
-локальная.
+(`HatchTryInteract` → `RequestHatch(HatchAction…)`); условие старта —
+`IsSealed` (обе двери закрыты). Двери реплицируются: клиент шлёт намерение
+`RpcHatchRequest` (канал 1, надёжный), сервер — авторитет правила `AirlockCycle`
++ гейт близости отправителя, состояние рассылается `RpcApplyDoorState`
+(канал 0, Unreliable).
 
 ---
 
@@ -416,9 +418,10 @@ aimPoint)` и `SubmitFireToServer` (надёжный RPC, канал 1). Сер�
 ### 9.1 Топология и реестры (`NetworkManager.cs`)
 
 Listen-server: сервер = хост + один игрок (офлайн — тот же код, «headless»
-снимает узлы-представления). Порт 24567, до 8 игроков, 3 канала: 0 — снапшоты
-(Unreliable), 1 — надёжные события/RPC (dock, выстрелы, attach, PilotAssist),
-2 — EVA-поза (Unreliable). `ReportHz =
+снимает узлы-представления). Порт 24567, до 8 игроков, 3 канала:
+0 — EVA-поза (`RpcEvaState`, Unreliable), 1 — надёжные события/RPC (намерение
+стыковки, `RpcHatchRequest`, `RpcSnapshotDelta`), 2 — батчи снапшотов
+`RpcSnapshotBatch` (Unreliable, основной транспорт поз, §9.4). `ReportHz =
 4` — диагностика. **Реестры** `ships / stations / targets` (netId → NetState +
 NetNode) — источник истины для снапшотов, RPC-разыменования (netId в параметрах)
 и запросов UI (таргетинг, радиоменю, радар). `SpawnClearance = 2,5 м` — расталкивание
@@ -439,12 +442,17 @@ NetNode) — источник истины для снапшотов, RPC-раз
 оставшихся кадров. Смена PilotAssist на клиенте действует сразу, сервер —
 `ReplayAllApplied` по своей истории.
 
-### 9.3 Репликация состояний (`NetState` + `ReplicatedField<T,Codec>`)
+### 9.3 Репликация состояний (`NetState` + батч `SnapshotBroadcaster`)
 
-Каждое поле помечено `Replication (Spine | Optional)` × `SyncMode (EveryTick |
-OnChange)`; спайн-обязательные поля (поза/фазы) едут в каждом снимке,
-опциональные — при изменении. Снапшот спавна даёт позднему пиру полный снимок
-всех OnChange-полей (док-поля, тип корабля, SuitState).
+Дельты корабельного состояния уходят **упакованным батчем** `SnapshotBroadcaster`
+(`RpcSnapshotBatch`, канал 2, Unreliable) — одним пакетом на репликационный тик
+на клиента, а не отдельным RPC на поле (шаг R6 net-refactor-плана).
+`MultiplayerSynchronizer` (`ShipReplication.tres`) оставлен **холодным путём**:
+у всех полей `replication_mode = 0` (Never — дельты не дублируются), `spawn =
+true` только у `NetPosition / NetRotation / ShipNetId` — спавн-снимок для
+поздно зашедшего пира; скорости и тики батч даёт сам. Полные снимки
+OnChange-полей (док-поля, тип корабля, SuitState) позднему пиру приходят
+записями батча.
 
 ### 9.4 AOI-тиринг снапшотов (`SnapshotBroadcaster`, `SpatialIndex`, `ShipRecordCodec`)
 
@@ -453,9 +461,9 @@ OnChange)`; спайн-обязательные поля (поза/фазы) е�
 near 400 м / 20 Гц (полная запись) / mid 1200 м / 10 Гц / far 4000 м / 3 Гц
 (радиусы и частоты — поля `SnapshotBroadcaster`, правятся без перекомпиляции) —
 календарь `BroadcasterCore.TierFires` (период = top Hz / hz). Бандлы режут по
-размеру MTU. Приём на клиенте: интерполяция между снимками (рисующая поза
-`LerpToSnapshot` в `_Process` не трогает авторитетную физику: сервер пишет
-`ApplyAuthority`, клиент — `LerpVisualToSnapshot`).
+размеру MTU. Приём на клиенте: интерполяция между снимками — `InterpolateHull`
+в `_Process` по буферу снимков (не экстраполирует: рисует самый свежий, если
+кадр позади); авторитетную физику не трогает: сервер пишет `ApplyAuthority`.
 
 **Зависимости сети:** всё остальное — её клиенты; симметрия сторон
 (`IsAuthority / IsServerSide / IsSuitAuthoritySide`) определяет, какая механика
@@ -488,7 +496,7 @@ near 400 м / 20 Гц (полная запись) / mid 1200 м / 10 Гц / far 
 | Механика | Читает / зависит от | На что влияет |
 |---|---|---|
 | FlightModel | ShipLoadout (модули), ShipTypeSpec.Base, InputFrame | всё движущееся; предсказание; таран |
-| PilotAssist | флаг P (реплика OnChange) | торможение; расход топлива EVA не касается |
+| PilotAssist | флаг T (реплика OnChange) | торможение; расход топлива EVA не касается |
 | Modules/Loadout | ModuleCatalog, EquipModule | FlightParams; RadarRange → радар; Powered → тяга+тормоз |
 | Docking/LandingPad | masses/SizeClass, DockRange, LandingZone, PilotPeerId | поза корабля (пружина), Docked-гейты, HUD/огни |
 | Capture | массы (каталог), v_rel снапшотов, InDockPhase-гейт | коллизионное исключение пары, режим скоростей v_frame, радар-рамка |
@@ -549,7 +557,8 @@ near 400 м / 20 Гц (полная запись) / mid 1200 м / 10 Гц / far 
 
 # ФАЗА: ОБИТАЕМЫЕ ПАЛУБЫ (фаза 1 + фаза 2)
 
-> Планы: `docs/habitable-deck-plan.md` (фаза 1), `docs/habitable-deck-phase2-plan.md`
+> Планы (в архиве): `docs/archive/habitable-deck-plan.md` (фаза 1),
+> `docs/archive/habitable-deck-phase2-plan.md`
 > (фаза 2: шлюзы в сети, HUD-контекст, Blender-меш курьера с фасками).
 > Аддендум к разделу «Стиль физики и перемещения» (ботинки/EVA).
 
@@ -631,13 +640,17 @@ y=±0.5; фаска 50° dx=+0.126, 80° dx=−0.053, 30° dx=−0.173) × 6 с�
 сам `AirlockR` — инстанс той же сцены, отдельного теста геометрии-в-мире нет
 (проверяется сборкой и уникальностью `NetId=2` в `Ship.tscn`).
 
-## П.8 Двухпалубный корабль и деки — `Ship.Decks.cs`
-**Идея.** Палубы кораблей описываются через набор AABB-дек (meta-ключи
-`DeckAABBMin/Max`) и точки шлюзов/кресел; `RegisterHatchPoints` регистрирует
-крепления шлюзов в `AttachPoint`-парах `(OwnerNetId, NetId)`.
-**Как.** `Ship.Decks.cs` — хелперы дек (AABB, эффективный родитель через цепочку
-Reparent) + переиспользование в `Ship.Capture.cs` / `Ship.Ride.cs` /
-`Player.DeckHud.cs`.
+## П.8 Обитаемые палубы кораблей — `DeckCabin.cs`, `ShipTypes.HabitableVolume`
+**Идея.** Палуба корабля описывается габаритом `ShipTypeSpec.HabitableVolume`
+(ширина, высота потолка, длина относительно центра корпуса; `Vector3.Zero` =
+каюты нет) и числом палуб `DecksCount` (сейчас 1 у всех типов; >1 — генератор
+трапа не реализован). Пол палубы — у днища корпуса, кормовой торец — у кормового
+среза; шлюз — в кормовой стенке.
+**Как.** Вся геометрия — `DeckCabin.cs`: у курьера палубные тела лежат в сцене
+(`Ship.tscn`), у Hauler/ContainerFreighter каталожный габарит кладёт код-
+генератор (комментарии в `ShipTypes.cs` зовут его `Ship.BuildGeneratedDecks`);
+потребители — `Player.DeckHud.cs` (CABIN-гейт) и палубные тела слоя `Deck`
+(коллизия EVA).
 **Шов.** DecksTest — AABB-гейт CABIN/HULL/STATION (внутри/снаружи палубы).
 
 ## П.9 HUD-контекст «где я»: CABIN | HULL | STATION — `Player.DeckHud.cs`
@@ -647,9 +660,9 @@ Reparent) + переиспользование в `Ship.Capture.cs` / `Ship.Ride
 палубы своего/пристыкованного корабля (центр бокса шлюза z=2.15 тоже CABIN:
 шлюз — часть кабины); **HULL** — EVA в ботинках снаружи обшивки; **STATION** —
 на палубе станции; NONE иначе.
-**Как.** `Player.DeckHud.cs` (`DebugInfoBus.RegisterInfoSource`), effective-
-родитель как в `Player.Attach` (через цепочку Reparent), AABB-гейт из
-`Ship.Decks`.
+**Как.** `Player.DeckHud.cs` (`DebugInfoBus.RegisterInfoSource`, ключ
+`DeckCtx`), effective-родитель как в `Player.Attach` (через цепочку Reparent),
+AABB-гейт — `DeckCabin.cs`.
 **Шов.** DeckHudTest (11 проверок: CABIN/HULL/STATION/NONE + captured-суффикс).
 
 ## П.10 Фракции — opinion-матрица, модификаторы, дипломатия — `scripts/net/FactionRelations.cs`, `scripts/core/FactionRelationsCore.cs`
